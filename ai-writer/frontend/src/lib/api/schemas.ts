@@ -30,3 +30,21 @@ export const readinessSchema = z.object({
   checks: z.record(z.string(), z.literal('ok')),
 })
 export type Readiness = z.infer<typeof readinessSchema>
+
+export const uiLanguageSchema = z.enum(['en', 'ur'])
+export const themeSchema = z.enum(['light', 'dark', 'system'])
+
+export const meSchema = z.object({
+  id: z.string(),
+  email: z.string(),
+  display_name: z.string().nullable(),
+  created_at: z.string(),
+  settings: z.object({ ui_language: uiLanguageSchema, theme: themeSchema }),
+})
+export type Me = z.infer<typeof meSchema>
+
+export const settingsUpdateSchema = z.object({
+  ui_language: uiLanguageSchema.optional(),
+  theme: themeSchema.optional(),
+})
+export type SettingsUpdate = z.infer<typeof settingsUpdateSchema>

@@ -13,12 +13,10 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
+# Import every module's models here so autogenerate can see them.
+import app.modules.identity.models  # noqa: F401
 from app.core.config import get_settings
 from app.infrastructure.db.base import Base
-
-# Import every module's models here so autogenerate can see them, e.g.:
-#   import app.modules.documents.models
-# (No models exist yet in Phase 1.)
 
 config = context.config
 target_metadata = Base.metadata

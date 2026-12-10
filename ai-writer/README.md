@@ -1,4 +1,4 @@
-# AI Writer — Phase 1 Foundation (v1.0)
+# AI Writer — Phase 1 Foundation + Phase 2 Sign-in
 
 AI Writer is a personal AI writing and document-management application, designed so it can grow
 into a SaaS product later. **Phase 1 is the foundation only**: a runnable FastAPI backend, a
@@ -99,6 +99,28 @@ agree: if you change `POSTGRES_PASSWORD` in `.env`, change it in both URLs in `b
 Only edit the example values for local development. **Never** put API keys, Supabase service-role
 keys or production database URLs in any file that starts with `VITE_` (browser-visible).
 
+### Phase 2: sign-in settings
+
+Add these values (they are also listed, empty, in the example files). Use **your own** Supabase
+project URL and e-mail. They are not secrets, but the allow-list decides who may use the app.
+
+`backend\.env`:
+
+```
+SUPABASE_URL=https://<your-project-ref>.supabase.co
+ALLOWED_EMAILS=you@example.com
+```
+
+`frontend\.env.local`:
+
+```
+VITE_SUPABASE_URL=https://<your-project-ref>.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+Restart the backend and `pnpm dev` after changing these files. In Supabase, turn off public
+signups and create your user under Authentication → Users (see `docs/setup-guide.md`).
+
 ## 6. Start the database
 
 ```powershell
@@ -130,7 +152,7 @@ uv run uvicorn app.main:create_app --factory --reload
 ```
 
 (`--factory` is required: `create_app` is an application factory.) Leave this terminal running.
-The API is at <http://127.0.0.1:8000>. API documentation is at <http://127.0.0.1:8000/docs>
+The API is at <http://127.0.0.1:8000>. API documentation is at <http://127.0.0.1:8000/api/docs>
 (only available when `ENVIRONMENT` is not `production`).
 
 ## 9. Start the frontend
@@ -154,12 +176,13 @@ Work through this list; each item should pass.
 - [ ] <http://127.0.0.1:8000/api/v1/health> returns `{"data":{"status":"ok", ...},"meta":{...}}`.
 - [ ] <http://127.0.0.1:8000/api/v1/ready> returns status `ready` with the database check `ok`.
 - [ ] <http://127.0.0.1:8000/api/v1/workspace/overview> returns the Phase 1 overview.
-- [ ] <http://localhost:5173> shows the dashboard with the sidebar and header; the backend/database
+- [ ] <http://localhost:5173> shows the **Sign in** page; after signing in with your Supabase user it shows the dashboard with the sidebar and header; the backend/database
       status cards show "Operational".
 - [ ] Settings → Language → **اردو**: text switches to Urdu, the layout mirrors (sidebar on the
       right), the page `<html>` gets `lang="ur" dir="rtl"`.
 - [ ] Reload the page: the chosen language and theme are still applied.
 - [ ] Switch back to **English**: layout returns to left-to-right.
+- [ ] **Sign out** (top right) returns to the sign-in page; opening `/settings` while signed out redirects to sign-in.
 - [ ] Stop the database (`docker compose stop db`): the dashboard shows a clear error state
       instead of crashing; `docker compose start db` recovers it after a refresh.
 
@@ -253,9 +276,8 @@ ai-writer/
 Read `docs/architecture.md` for the design, `docs/security.md` for the authorization model, and
 `docs/adr/` for the recorded decisions.
 
-## 15. What is intentionally missing (Phase 1 scope)
+## 15. What is intentionally missing
 
-No AI provider or API key, no authentication or sign-in screen (Phase 2, Supabase Auth), no
-document storage or editor, no uploads, research, billing or teams. The Tiptap dependency and a
-small editor foundation are present so later phases can build on them. The app runs fully without
-any external account.
+No AI provider or API key, no document storage or editor, no uploads, research, billing or teams. The Tiptap dependency and a
+small editor foundation are present so later phases can build on them. Sign-in needs a free Supabase project (Phase 2); without the Supabase settings the sign-in
+page explains what is missing.

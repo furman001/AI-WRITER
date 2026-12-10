@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import { getAccessToken } from './auth-token'
 import { getApiBaseUrl } from './config'
 import { ApiError } from './errors'
 import { envelopeSchema, errorEnvelopeSchema } from './schemas'
@@ -7,20 +8,34 @@ function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError'
 }
 
+interface RequestOptions {
+  signal?: AbortSignal
+  /** JSON body for PATCH/POST requests. */
+  body?: unknown
+}
+
 /**
- * GET a JSON resource from the backend and validate it against `schema`.
+ * Call the backend and validate the JSON response against `schema`. Sends the signed-in user's
+ * access token (if any) in the Authorization header.
  * Throws ApiError for HTTP errors, network failures and responses that break the contract.
  */
-export async function apiGet<S extends z.ZodType>(
+export async function apiRequest<S extends z.ZodType>(
+  method: 'GET' | 'PATCH' | 'POST',
   path: string,
   schema: S,
-  options: { signal?: AbortSignal } = {},
+  options: RequestOptions = {},
 ): Promise<z.output<S>> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  const token = await getAccessToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+
   let response: Response
   try {
     response = await fetch(`${getApiBaseUrl()}${path}`, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
+      method,
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
       signal: options.signal,
     })
   } catch (error) {
@@ -51,3 +66,9 @@ export async function apiGet<S extends z.ZodType>(
   }
   return (parsed.data as { data: z.output<S> }).data
 }
+
+export const apiGet = <S extends z.ZodType>(
+  path: string,
+  schema: S,
+  options: { signal?: AbortSignal } = {},
+) => apiRequest('GET', path, schema, options)

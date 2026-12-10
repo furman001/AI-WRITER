@@ -17,6 +17,8 @@ const KNOWN_ERROR_CODES = [
   'SERVICE_UNAVAILABLE',
   'INVALID_RESPONSE',
   'INTERNAL_ERROR',
+  'UNAUTHORIZED',
+  'FORBIDDEN',
 ] as const
 export type KnownErrorCode = (typeof KNOWN_ERROR_CODES)[number]
 

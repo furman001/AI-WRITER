@@ -61,6 +61,12 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173",
     ]
 
+    # Supabase Auth (Phase 2). Optional: without it the app starts and protected routes answer 503.
+    supabase_url: str | None = None
+    supabase_jwt_audience: str = "authenticated"
+    # Only these e-mail addresses may use the app (decision D12). Empty = nobody (fail closed).
+    allowed_emails: Annotated[list[str], NoDecode] = []
+
     database_url: SecretStr
     db_pool_size: int = Field(default=5, ge=1, le=50)
     db_max_overflow: int = Field(default=10, ge=0, le=100)
@@ -84,6 +90,26 @@ class Settings(BaseSettings):
             return [item.strip() for item in text.split(",") if item.strip()]
         return value
 
+    @field_validator("allowed_emails", mode="before")
+    @classmethod
+    def _parse_allowed_emails(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return [item.strip() for item in value.split(",") if item.strip()]
+        return value
+
+    @field_validator("allowed_emails", mode="after")
+    @classmethod
+    def _normalize_allowed_emails(cls, value: list[str]) -> list[str]:
+        return sorted({email.strip().lower() for email in value if email.strip()})
+
+    @field_validator("supabase_url", mode="before")
+    @classmethod
+    def _normalize_supabase_url(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            text = value.strip().rstrip("/")
+            return text or None
+        return value
+
     @field_validator("cors_origins", mode="after")
     @classmethod
     def _validate_cors_origins(cls, value: list[str]) -> list[str]:
@@ -100,6 +126,11 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return SecretStr(normalize_database_url(value))
         return value
+
+    @property
+    def auth_issuer(self) -> str | None:
+        """Expected ``iss`` claim of Supabase access tokens."""
+        return f"{self.supabase_url}/auth/v1" if self.supabase_url else None
 
     @property
     def is_production(self) -> bool:

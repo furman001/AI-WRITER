@@ -78,6 +78,28 @@ def requires_db(database_available: bool) -> None:
 
 
 @pytest.fixture
+def clean_identity_tables(requires_db: None) -> None:
+    """Bring the test database to the latest schema and empty the identity tables."""
+    from alembic import command
+    from alembic.config import Config
+
+    config = Config(str(BACKEND_DIR / "alembic.ini"))
+    config.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
+    config.set_main_option("sqlalchemy.url", TEST_DATABASE_URL.replace("%", "%%"))
+    command.upgrade(config, "head")
+
+    async def truncate() -> None:
+        engine = create_async_engine(TEST_DATABASE_URL)
+        try:
+            async with engine.begin() as connection:
+                await connection.execute(text("TRUNCATE profiles, user_settings CASCADE"))
+        finally:
+            await engine.dispose()
+
+    asyncio.run(truncate())
+
+
+@pytest.fixture
 def settings() -> Settings:
     return make_settings()
 
@@ -107,6 +129,8 @@ def temp_env(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
         "CORS_ORIGINS",
         "DATABASE_URL",
         "DB_POOL_SIZE",
+        "SUPABASE_URL",
+        "ALLOWED_EMAILS",
     ):
         monkeypatch.delenv(name, raising=False)
     return monkeypatch

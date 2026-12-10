@@ -1,0 +1,131 @@
+{
+  "app": {
+    "name": "AI Writer",
+    "tagline": "Your intelligent writing workspace"
+  },
+  "common": {
+    "skipToContent": "Skip to main content",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "soon": "Soon",
+    "phase": "Phase {{phase}}",
+    "save": "Save",
+    "saved": "Preferences saved"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "nav": {
+    "primary": "Main navigation",
+    "dashboard": "Dashboard",
+    "documents": "Documents",
+    "writing": "AI Writing",
+    "research": "Research",
+    "files": "Files",
+    "settings": "Settings"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "See your writing workspace and the health of the application at a glance.",
+    "status": {
+      "title": "System status",
+      "description": "Live connection between this app and its backend.",
+      "api": "API",
+      "database": "Database",
+      "ok": "Operational",
+      "unavailable": "Unavailable",
+      "unreachable": "Unreachable",
+      "unknown": "Unknown",
+      "checking": "Checking…"
+    },
+    "about": {
+      "title": "Application",
+      "version": "Version",
+      "environment": "Environment",
+      "apiVersion": "API version"
+    },
+    "recent": {
+      "title": "Recent documents",
+      "emptyTitle": "No documents yet",
+      "emptyDescription": "Document management arrives in a later phase. Your recent documents will appear here."
+    },
+    "roadmap": {
+      "title": "Coming next",
+      "description": "Planned capabilities and the roadmap phase that delivers each one.",
+      "planned": "Planned"
+    }
+  },
+  "features": {
+    "documents": "Document management",
+    "ai_writing": "AI writing tools",
+    "editor": "Rich-text editor",
+    "files": "File upload and analysis",
+    "research": "AI research",
+    "export": "Document export"
+  },
+  "environment": {
+    "development": "Development",
+    "test": "Test",
+    "production": "Production"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Personalise how AI Writer looks and speaks.",
+    "preferences": {
+      "title": "Preferences",
+      "description": "Stored in this browser only.",
+      "language": "Interface language",
+      "languageHint": "Urdu switches the interface to a right-to-left layout.",
+      "theme": "Appearance",
+      "invalid": "Choose a valid option."
+    },
+    "theme": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Match system"
+    }
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "NETWORK_ERROR": "Cannot reach the server. Check that the backend is running.",
+    "SERVICE_UNAVAILABLE": "The service is not ready yet.",
+    "INVALID_RESPONSE": "The server sent an unexpected response.",
+    "INTERNAL_ERROR": "The server hit an unexpected error.",
+    "unknown": "An unexpected error occurred.",
+    "requestId": "Request ID: {{id}}",
+    "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+    "FORBIDDEN": "This account is not allowed to use the application."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist.",
+    "back": "Back to dashboard"
+  },
+  "editor": {
+    "label": "Document editor"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Sign in",
+      "subtitle": "Use the account created for you to open your writing workspace.",
+      "email": "Email address",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "invalidCredentials": "The email or password is incorrect.",
+      "network": "Could not reach the sign-in service. Check your internet connection and try again.",
+      "unknown": "Sign-in failed. Please try again.",
+      "notConfigured": "Sign-in is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in frontend/.env.local, then restart the dev server.",
+      "emailRequired": "Enter your email address.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Enter your password."
+    },
+    "signOut": "Sign out",
+    "accessDenied": {
+      "title": "Access not allowed",
+      "description": "You are signed in, but this account is not on the list of people allowed to use this application."
+    }
+  }
+}

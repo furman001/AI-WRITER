@@ -54,6 +54,18 @@ class NotFoundError(AppError):
     default_message = "The requested resource was not found."
 
 
+class AuthenticationError(AppError):
+    status_code = 401
+    code = "UNAUTHORIZED"
+    default_message = "Authentication is required."
+
+
+class ForbiddenError(AppError):
+    status_code = 403
+    code = "FORBIDDEN"
+    default_message = "You do not have access to this application."
+
+
 class ServiceUnavailableError(AppError):
     status_code = 503
     code = "SERVICE_UNAVAILABLE"

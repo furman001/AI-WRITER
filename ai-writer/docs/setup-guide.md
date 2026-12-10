@@ -45,9 +45,12 @@ Suggested workflow: one branch per change (`git switch -c feature/<name>`), open
 let CI pass, merge. Never commit directly with secrets in the history; if one is committed by
 accident, rotate the secret — deleting the commit is not enough.
 
-## 3. Supabase notes (for Phase 2 onward; not needed to run Phase 1)
+## 3. Supabase notes
 
-Phase 1 uses only local Docker PostgreSQL. When you move to Supabase:
+Phase 2 uses Supabase **only for sign-in**; your tables stay in the local Docker database. For
+sign-in you need: the project URL, the *publishable* key (frontend), signups disabled and your
+user created (README, Phase 2 settings). The numbered list below also covers the later move of
+the database itself to Supabase:
 
 1. Create a project and set a strong database password. Choose a region near you.
 2. **Connection string.** Open the project's *Connect* panel and pick the **Session pooler**
@@ -66,10 +69,11 @@ Phase 1 uses only local Docker PostgreSQL. When you move to Supabase:
    backend's protection; repository `owner_id` scoping is (ADR 0007). Enable RLS with no
    policies (deny-all) on every table so the Supabase Data API cannot read them. Whether to also
    enforce RLS through a non-owner role is open decision D16.
-7. **Auth (Phase 2).** Disable public signups in *Authentication → Providers/Sign-in settings* and
+7. **JWT signing keys (required).** In *Authentication → JWT Keys* (called *Signing Keys* in some dashboards) the project must use an **asymmetric** key (ECC P-256 is the default for new projects). The backend does not accept the legacy shared-secret (HS256) setting. If your project still uses it, create and rotate to an asymmetric key there.
+8. **Auth (Phase 2).** Disable public signups in *Authentication → Providers/Sign-in settings* and
    invite your own user; the backend additionally enforces an email allow-list (D12). The backend
    verifies JWTs against the project's JWKS endpoint.
-8. **Storage (Phase 7).** Buckets must be private; access goes through the backend with signed
+9. **Storage (Phase 7).** Buckets must be private; access goes through the backend with signed
    URLs of short lifetime.
 
 ## 4. Troubleshooting

@@ -7,6 +7,7 @@ import { useTheme } from '@/app/providers/theme-context'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
+import { useSaveSettings } from '@/lib/api'
 import { isLanguageCode, SUPPORTED_LANGUAGE_CODES } from '@/i18n/languages'
 import { useLanguage } from '@/i18n/useLanguage'
 import { isTheme, THEMES } from '@/lib/utils/theme'
@@ -22,6 +23,7 @@ export function PreferencesForm() {
   const { language, languages, setLanguage } = useLanguage()
   const { theme, setTheme } = useTheme()
   const [saved, setSaved] = useState(false)
+  const saveSettings = useSaveSettings()
 
   // `values` keeps the form in sync when the language is changed from the header.
   const form = useForm<Preferences>({
@@ -51,7 +53,10 @@ export function PreferencesForm() {
             // Apply immediately, exactly like the header selector, so the choice is never lost.
             onChange: (event: { target: { value: string } }) => {
               const code = event.target.value
-              if (isLanguageCode(code)) void setLanguage(code)
+              if (isLanguageCode(code)) {
+                void setLanguage(code)
+                saveSettings.mutate({ ui_language: code })
+              }
             },
           })}
         >
@@ -79,7 +84,10 @@ export function PreferencesForm() {
             // Applied immediately too, so changing the language cannot discard a pending theme.
             onChange: (event: { target: { value: string } }) => {
               const value = event.target.value
-              if (isTheme(value)) setTheme(value)
+              if (isTheme(value)) {
+                setTheme(value)
+                saveSettings.mutate({ theme: value })
+              }
             },
           })}
         >

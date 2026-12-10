@@ -8,7 +8,7 @@ say so and ask before proceeding.
 
 AI Writer: a personal AI writing and document-management app, SaaS-ready later. The owner works
 on Windows with VS Code and PowerShell and receives work as complete files (ZIP or patches).
-Current state: **Phase 1 Foundation complete** (see `docs/development-roadmap.md`).
+Current state: **Phases 1 (foundation) and 2 (profiles, Supabase sign-in, allow-list) complete**; Phase 3 is next (see `docs/development-roadmap.md`).
 
 ## 2. Working agreement
 
@@ -140,8 +140,8 @@ Connection: use the Supabase **session pooler** or direct connection; avoid the 
 
 ## 10. Phase boundaries
 
-Phase 1 (done): foundation only. Phase 2 (next): database models + authentication + principal +
-isolation tests. Later phases are in `docs/development-roadmap.md`. **Do not implement future
+Phases 1 and 2 (done): foundation, profiles/settings tables, authentication, principal and
+isolation tests. Phase 3 (next): app shell with real data. Later phases are in `docs/development-roadmap.md`. **Do not implement future
 phase features early** (AI generation, editor, documents, uploads, research/RAG, agents, billing,
 teams, OCR, hosting config). Build only what the current phase requires, and do not scaffold
 empty placeholder folders for future features. If a task spans phases, propose a split first.

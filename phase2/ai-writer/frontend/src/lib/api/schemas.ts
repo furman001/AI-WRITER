@@ -1,0 +1,50 @@
+import { z } from 'zod'
+
+/** Mirrors backend/app/core/schemas.py. Responses are validated at runtime, not just typed. */
+export const metaSchema = z.object({ request_id: z.string().nullish() })
+
+export const envelopeSchema = <T extends z.ZodType>(data: T) => z.object({ data, meta: metaSchema })
+
+export const errorEnvelopeSchema = z.object({
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+    request_id: z.string().nullish(),
+    details: z.array(z.record(z.string(), z.unknown())).nullish(),
+  }),
+})
+
+export const workspaceOverviewSchema = z.object({
+  app_name: z.string(),
+  version: z.string(),
+  environment: z.string(),
+  api_version: z.string(),
+  features: z.array(
+    z.object({ key: z.string(), available: z.boolean(), planned_phase: z.number().int() }),
+  ),
+})
+export type WorkspaceOverview = z.infer<typeof workspaceOverviewSchema>
+
+export const readinessSchema = z.object({
+  status: z.literal('ready'),
+  checks: z.record(z.string(), z.literal('ok')),
+})
+export type Readiness = z.infer<typeof readinessSchema>
+
+export const uiLanguageSchema = z.enum(['en', 'ur'])
+export const themeSchema = z.enum(['light', 'dark', 'system'])
+
+export const meSchema = z.object({
+  id: z.string(),
+  email: z.string(),
+  display_name: z.string().nullable(),
+  created_at: z.string(),
+  settings: z.object({ ui_language: uiLanguageSchema, theme: themeSchema }),
+})
+export type Me = z.infer<typeof meSchema>
+
+export const settingsUpdateSchema = z.object({
+  ui_language: uiLanguageSchema.optional(),
+  theme: themeSchema.optional(),
+})
+export type SettingsUpdate = z.infer<typeof settingsUpdateSchema>

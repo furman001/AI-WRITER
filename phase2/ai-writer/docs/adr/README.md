@@ -1,0 +1,28 @@
+# Architecture Decision Records
+
+Format: Context, Decision, Consequences. Status values: Accepted, Proposed, Superseded.
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-modular-monolith.md) | Modular monolith | Accepted |
+| [0002](0002-react-typescript-vite-single-page-app-with-tai.md) | React + TypeScript + Vite single-page app with Tailwind and shadcn/ui-style components | Accepted |
+| [0003](0003-fastapi-pydantic-v2-and-python-3-12.md) | FastAPI, Pydantic v2 and Python 3.12 | Accepted |
+| [0004](0004-async-sqlalchemy-2-with-asyncpg-alembic-owns-the.md) | Async SQLAlchemy 2 with asyncpg; Alembic owns the schema | Accepted |
+| [0005](0005-supabase-postgresql-as-the-cloud-database-d1.md) | Supabase PostgreSQL as the cloud database (D1) | Accepted |
+| [0006](0006-supabase-auth-with-backend-side-jwt-verification.md) | Supabase Auth with backend-side JWT verification (Phase 2) | Accepted |
+| [0007](0007-authorization-boundary-is-the-backend-s-repository.md) | Authorization boundary is the backend's repository layer; RLS is deny-all against the Data API (correction) | Accepted |
+| [0008](0008-owner-id-tenancy-now-workspaces-later-d7.md) | `owner_id` tenancy now, workspaces later (D7) | Accepted |
+| [0009](0009-private-object-storage-behind-a-storageadapter-ph.md) | Private object storage behind a StorageAdapter (Phase 7) | Accepted |
+| [0010](0010-postgresql-backed-job-queue-d2.md) | PostgreSQL-backed job queue (D2) | Accepted |
+| [0011](0011-tiptap-with-prosemirror-json-as-the-canonical-docu.md) | Tiptap with ProseMirror JSON as the canonical document format | Accepted |
+| [0012](0012-working-copy-with-revision-counter-plus-immutable.md) | Working copy with revision counter plus immutable version checkpoints (D11) | Accepted |
+| [0013](0013-provider-neutral-ai-architecture-d3.md) | Provider-neutral AI architecture (D3) | Accepted |
+| [0014](0014-pdf-libraries-pypdf-to-read-weasyprint-to-write.md) | PDF libraries: pypdf to read, WeasyPrint to write; avoid PyMuPDF (D4) | Accepted (subject to Phase 9 rendering test) |
+| [0015](0015-english-and-urdu-interface-with-rtl-from-the-start.md) | English and Urdu interface with RTL from the start (D14) | Accepted |
+| [0016](0016-uniform-json-envelopes-with-runtime-validation-on.md) | Uniform JSON envelopes with runtime validation on the client | Accepted |
+| [0017](0017-layered-imports-enforced-by-a-test.md) | Layered imports enforced by a test | Accepted |
+| [0018](0018-billing-subscriptions-and-teams-are-not-scaffolde.md) | Billing, subscriptions and teams are not scaffolded | Accepted |
+| [0019](0019-typescript-pinned-to-the-6-x-line.md) | TypeScript pinned to the 6.x line | Accepted |
+| [0020](0020-phase-2-identity-and-sign-in.md) | Phase 2 identity: profiles, JWKS verification, e-mail allow-list | Accepted |
+
+Open decisions (not yet ADRs): D3 AI provider, D5 hosting, D6 search provider, D13 OCR, D16 enforceable RLS, D17 RTL document editing/export, D18 Supabase connection mode. See ../development-roadmap.md.

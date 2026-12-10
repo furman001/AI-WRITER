@@ -23,5 +23,6 @@ Format: Context, Decision, Consequences. Status values: Accepted, Proposed, Supe
 | [0017](0017-layered-imports-enforced-by-a-test.md) | Layered imports enforced by a test | Accepted |
 | [0018](0018-billing-subscriptions-and-teams-are-not-scaffolde.md) | Billing, subscriptions and teams are not scaffolded | Accepted |
 | [0019](0019-typescript-pinned-to-the-6-x-line.md) | TypeScript pinned to the 6.x line | Accepted |
+| [0020](0020-phase-2-identity-and-sign-in.md) | Phase 2 identity: profiles, JWKS verification, e-mail allow-list | Accepted |
 
 Open decisions (not yet ADRs): D3 AI provider, D5 hosting, D6 search provider, D13 OCR, D16 enforceable RLS, D17 RTL document editing/export, D18 Supabase connection mode. See ../development-roadmap.md.

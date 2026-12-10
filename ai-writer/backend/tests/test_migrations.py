@@ -34,7 +34,7 @@ async def _read_current_revision() -> str | None:
 def test_migration_history_has_a_single_head() -> None:
     script = ScriptDirectory.from_config(_alembic_config())
 
-    assert script.get_heads() == ["0001"]
+    assert script.get_heads() == ["0002"]
 
 
 @pytest.mark.db
@@ -44,7 +44,46 @@ def test_upgrade_and_downgrade_round_trip() -> None:
     config = _alembic_config()
 
     command.upgrade(config, "head")
-    assert asyncio.run(_read_current_revision()) == "0001"
+    assert asyncio.run(_read_current_revision()) == "0002"
 
     command.downgrade(config, "base")
     assert asyncio.run(_read_current_revision()) is None
+
+
+def _is_application_table(
+    obj: object, name: str | None, type_: str, reflected: bool, compare_to: object
+) -> bool:
+    """Ignore throw-away tables that other tests register on the shared metadata."""
+    return not (type_ == "table" and not reflected and name is not None and name.startswith("_"))
+
+
+@pytest.mark.db
+@pytest.mark.usefixtures("requires_db")
+def test_models_match_the_migrations() -> None:
+    """The ORM models and the migration history must describe the same schema (no drift)."""
+    from alembic.autogenerate import compare_metadata
+    from alembic.migration import MigrationContext
+
+    import app.modules.identity.models  # noqa: F401
+    from app.infrastructure.db import Base
+
+    config = _alembic_config()
+    command.upgrade(config, "head")
+
+    async def diff() -> list[object]:
+        engine = create_async_engine(TEST_DATABASE_URL)
+        try:
+            async with engine.connect() as connection:
+
+                def run(sync_connection: object) -> list[object]:
+                    context = MigrationContext.configure(
+                        sync_connection,  # type: ignore[arg-type]
+                        opts={"compare_type": True, "include_object": _is_application_table},
+                    )
+                    return list(compare_metadata(context, Base.metadata))
+
+                return await connection.run_sync(run)
+        finally:
+            await engine.dispose()
+
+    assert asyncio.run(diff()) == []

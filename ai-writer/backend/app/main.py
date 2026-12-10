@@ -16,12 +16,15 @@ from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.core.request_context import REQUEST_ID_HEADER, RequestContextMiddleware
 from app.core.security import SecurityHeadersMiddleware
+from app.infrastructure.auth import TokenVerifier, build_token_verifier
 from app.infrastructure.db import Database
 
 API_V1_PREFIX = "/api/v1"
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, *, token_verifier: TokenVerifier | None = None
+) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(level=settings.log_level, json_logs=settings.use_json_logs)
     logger = get_logger(__name__)
@@ -50,6 +53,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.database = database
+    # Tests inject a verifier with local keys; production builds one from SUPABASE_URL.
+    app.state.token_verifier = token_verifier or build_token_verifier(settings)
 
     register_exception_handlers(app)
 

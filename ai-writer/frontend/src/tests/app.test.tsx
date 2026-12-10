@@ -6,7 +6,7 @@ import { healthyApi, jsonResponse, mockApi, overviewPayload, renderApp } from '.
 describe('dashboard', () => {
   it('renders English content and backend data', async () => {
     healthyApi()
-    renderApp()
+    await renderApp()
 
     expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
     expect(await screen.findByText('0.1.0')).toBeInTheDocument()
@@ -16,19 +16,19 @@ describe('dashboard', () => {
     expect(screen.getByText('Document management')).toBeInTheDocument()
   })
 
-  it('shows loading placeholders before data arrives', () => {
+  it('shows loading placeholders before data arrives', async () => {
     mockApi({
       '/api/v1/workspace/overview': () => new Promise<Response>(() => undefined),
       '/api/v1/ready': () => new Promise<Response>(() => undefined),
     })
-    renderApp()
+    await renderApp()
 
     expect(screen.getAllByLabelText('Loading…').length).toBeGreaterThan(0)
   })
 
   it('reports an unreachable backend and offers retry', async () => {
     mockApi({})
-    renderApp()
+    await renderApp()
 
     expect(await screen.findByTestId('status-API')).toHaveTextContent('Unreachable')
     const alerts = await screen.findAllByRole('alert')
@@ -41,7 +41,7 @@ describe('dashboard', () => {
       '/api/v1/workspace/overview': () => new Response('Bad gateway', { status: 502 }),
       '/api/v1/ready': () => new Response('Bad gateway', { status: 502 }),
     })
-    renderApp()
+    await renderApp()
 
     expect(await screen.findByTestId('status-API')).toHaveTextContent('Unreachable')
     expect(screen.getByTestId('status-Database')).toHaveTextContent('Unknown')
@@ -56,7 +56,7 @@ describe('dashboard', () => {
           503,
         ),
     })
-    renderApp()
+    await renderApp()
 
     expect(await screen.findByTestId('status-Database')).toHaveTextContent('Unavailable')
     expect(screen.getByTestId('status-API')).toHaveTextContent('Operational')
@@ -72,7 +72,7 @@ describe('dashboard', () => {
       '/api/v1/ready': () =>
         jsonResponse({ data: { status: 'ready', checks: { database: 'ok' } }, meta: {} }),
     })
-    renderApp()
+    await renderApp()
     const retry = (await screen.findAllByRole('button', { name: 'Try again' }))[0]!
 
     healthy = true
@@ -85,23 +85,23 @@ describe('dashboard', () => {
 describe('navigation', () => {
   it('navigates to settings and unknown routes show a not-found page', async () => {
     healthyApi()
-    renderApp()
+    await renderApp()
 
     await userEvent.click(screen.getByRole('link', { name: 'Settings' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
   })
 
-  it('renders the not-found page for unknown paths', () => {
+  it('renders the not-found page for unknown paths', async () => {
     healthyApi()
-    renderApp('/nope')
+    await renderApp('/nope')
 
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to dashboard' })).toHaveAttribute('href', '/')
   })
 
-  it('marks planned features as disabled', () => {
+  it('marks planned features as disabled', async () => {
     healthyApi()
-    renderApp()
+    await renderApp()
 
     const nav = screen.getAllByRole('navigation', { name: 'Main navigation' })[0]!
     expect(within(nav).queryByRole('link', { name: /Documents/ })).not.toBeInTheDocument()
@@ -110,7 +110,7 @@ describe('navigation', () => {
 
   it('opens and closes the mobile menu', async () => {
     healthyApi()
-    renderApp()
+    await renderApp()
 
     await userEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }))
     const drawer = screen.getByTestId('mobile-drawer')
@@ -128,7 +128,7 @@ describe('navigation', () => {
 describe('multilingual interface', () => {
   it('switches to Urdu with the header selector: translations and RTL', async () => {
     healthyApi()
-    renderApp()
+    await renderApp()
 
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'ur')
 
@@ -142,7 +142,7 @@ describe('multilingual interface', () => {
 
   it('keeps Urdu error messages and switches back to English', async () => {
     mockApi({})
-    renderApp()
+    await renderApp()
 
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'ur')
     expect((await screen.findAllByRole('alert'))[0]).toHaveTextContent('سرور سے رابطہ نہیں ہو سکا')
@@ -154,7 +154,7 @@ describe('multilingual interface', () => {
 
   it('shows translated feature names in Urdu', async () => {
     healthyApi()
-    renderApp()
+    await renderApp()
 
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'ur')
 
@@ -165,7 +165,7 @@ describe('multilingual interface', () => {
 describe('settings preferences', () => {
   it('saves language and theme, applies them and persists them', async () => {
     healthyApi()
-    renderApp('/settings')
+    await renderApp('/settings')
 
     await userEvent.selectOptions(screen.getByLabelText('Appearance'), 'dark')
     await userEvent.selectOptions(screen.getByLabelText('Interface language'), 'ur')
@@ -182,7 +182,7 @@ describe('settings preferences', () => {
 
   it('reflects a language changed in the header inside the form', async () => {
     healthyApi()
-    renderApp('/settings')
+    await renderApp('/settings')
 
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'ur')
 

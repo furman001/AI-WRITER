@@ -1,7 +1,7 @@
 # Security and Authorization Design
 
-Status: design for Phase 2 onward, with the Phase 1 pieces already implemented
-(see "Implemented in Phase 1"). This document **replaces** the Row-Level Security wording in
+Status: Phases 1 and 2 are implemented (see "Implemented in Phase 1" and "Implemented in Phase 2");
+later phases are design. This document **replaces** the Row-Level Security wording in
 the earlier Architecture Specification v1.0, which was wrong in one respect (section 2).
 
 ## 1. The authorization boundary (what actually protects user data)
@@ -112,12 +112,13 @@ Rule: **no user-scoped route ships without a cross-user test.**
 
 - `backend/tests/route_policy.py` lists every route as `public` or `user_scoped`.
   `test_route_policy.py` fails if a route is added without a classification, or if a stale
-  entry remains. (Implemented in Phase 1; currently all three routes are `public`.)
-- Phase 2 adds `test_cross_user_isolation.py`: two users A and B and, for every `user_scoped`
+  entry remains. (Implemented in Phase 1.)
+- Phase 2 added `tests/test_cross_user_isolation.py` (see below). The target design is: two users A and B and, for every `user_scoped`
   route and HTTP method, assertions that B cannot read, list, update, delete, export, download
   or attach AI tasks to A's resources, and that A's IDs return `404` for B.
-- The isolation test iterates over `ROUTE_POLICY`, so a new `user_scoped` route without an
-  isolation case fails the suite.
+- `test_cross_user_isolation.py` lists the covered routes, and a test fails when the set of
+  `user_scoped` routes in `ROUTE_POLICY` differs from that list, so a new `user_scoped` route
+  without isolation tests fails the suite.
 - If D16 (enforceable RLS) is adopted, additional tests connect as `app_backend` and verify
   that queries without the right `app.user_id` return nothing.
 
@@ -143,3 +144,32 @@ Rule: **no user-scoped route ships without a cross-user test.**
 | No secrets in the frontend | `frontend/.env.example` (public values only) | review |
 
 Not in Phase 1 (by design): authentication, rate limiting, file handling, AI calls.
+
+## 9. Implemented in Phase 2
+
+- **Token verification** (`app/infrastructure/auth/verifier.py`): Supabase access tokens are
+  verified against the project's public keys (`<SUPABASE_URL>/auth/v1/.well-known/jwks.json`,
+  cached 10 minutes). Only `ES256` and `RS256` are accepted, so `alg: none` and shared-secret
+  (`HS256`) tokens are rejected. `exp`, `sub`, `aud` (`authenticated`) and `iss`
+  (`<SUPABASE_URL>/auth/v1`) are required; anonymous users and tokens without an e-mail are
+  rejected. No Supabase secret is stored in the backend.
+- **Principal** (`app/core/principal.py`, `app/api/deps.py`): built from the verified token only.
+  A missing or invalid token is `401 UNAUTHORIZED`; a valid user whose e-mail is not in
+  `ALLOWED_EMAILS` is `403 FORBIDDEN`; an empty allow-list denies everyone (fail closed); no
+  `SUPABASE_URL` answers `503` on protected routes while public routes keep working. If the key
+  endpoint cannot be reached the answer is `503`, not `401`.
+- **Repository scoping**: `app/modules/identity/repository.py` filters every query by
+  `principal.user_id`. There is no function that takes an arbitrary user id.
+- **Routes**: `GET /api/v1/me`, `PATCH /api/v1/me/settings` (`user_scoped`). The settings body
+  rejects unknown fields (including `user_id`).
+- **Row-Level Security**: `profiles` and `user_settings` have RLS enabled with no policies, which
+  blocks Supabase's Data API. It does not protect backend queries (section 2).
+- **Tests**: `test_auth_verifier.py` (expired, wrong key, audience, issuer, `alg: none`, HS256,
+  anonymous), `test_jwks_verifier.py` (real HTTP key fetch), `test_me.py` (401/403/503, allow-list),
+  `test_cross_user_isolation.py` (B cannot read or change A; identity cannot be chosen via body,
+  query or path).
+- **Known limits**: projects still on Supabase's legacy shared-secret (HS256) JWT setting are
+  not supported (migrate the project to asymmetric signing keys). The access token lives in the
+  browser's local storage (supabase-js default), so an XSS bug would expose it; the app ships a
+  strict set of response headers and never renders untrusted HTML. Login attempts are rate-limited
+  by Supabase, not by this backend. Passwords never reach the backend.

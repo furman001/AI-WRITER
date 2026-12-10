@@ -1,4 +1,5 @@
 export { ApiError, errorMessageKey } from './errors'
-export { useReadiness, useWorkspaceOverview } from './hooks'
+export { setAccessTokenProvider } from './auth-token'
+export { useMe, useReadiness, useSaveSettings, useWorkspaceOverview } from './hooks'
 export { createQueryClient } from './queryClient'
-export type { Readiness, WorkspaceOverview } from './schemas'
+export type { Me, Readiness, SettingsUpdate, WorkspaceOverview } from './schemas'

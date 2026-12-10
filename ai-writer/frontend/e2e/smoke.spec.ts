@@ -1,34 +1,10 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
-
-/** The e2e suite mocks the API so it runs without a backend or database. */
-async function mockApi(page: Page) {
-  await page.route('**/api/v1/workspace/overview', (route) =>
-    route.fulfill({
-      json: {
-        data: {
-          app_name: 'AI Writer',
-          version: '0.1.0',
-          environment: 'development',
-          api_version: 'v1',
-          features: [{ key: 'documents', available: false, planned_phase: 4 }],
-        },
-        meta: { request_id: 'e2e-overview' },
-      },
-    }),
-  )
-  await page.route('**/api/v1/ready', (route) =>
-    route.fulfill({
-      json: {
-        data: { status: 'ready', checks: { database: 'ok' } },
-        meta: { request_id: 'e2e-ready' },
-      },
-    }),
-  )
-}
+import { mockApi, mockSupabase, signIn } from './support'
 
 test.beforeEach(async ({ page }) => {
   await mockApi(page)
+  await mockSupabase(page)
+  await signIn(page)
 })
 
 test('renders the English dashboard in LTR with the sidebar on the left', async ({ page }) => {

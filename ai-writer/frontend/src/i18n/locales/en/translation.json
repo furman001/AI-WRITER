@@ -94,7 +94,9 @@
     "INVALID_RESPONSE": "The server sent an unexpected response.",
     "INTERNAL_ERROR": "The server hit an unexpected error.",
     "unknown": "An unexpected error occurred.",
-    "requestId": "Request ID: {{id}}"
+    "requestId": "Request ID: {{id}}",
+    "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+    "FORBIDDEN": "This account is not allowed to use the application."
   },
   "notFound": {
     "title": "Page not found",
@@ -103,5 +105,27 @@
   },
   "editor": {
     "label": "Document editor"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Sign in",
+      "subtitle": "Use the account created for you to open your writing workspace.",
+      "email": "Email address",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "invalidCredentials": "The email or password is incorrect.",
+      "network": "Could not reach the sign-in service. Check your internet connection and try again.",
+      "unknown": "Sign-in failed. Please try again.",
+      "notConfigured": "Sign-in is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in frontend/.env.local, then restart the dev server.",
+      "emailRequired": "Enter your email address.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Enter your password."
+    },
+    "signOut": "Sign out",
+    "accessDenied": {
+      "title": "Access not allowed",
+      "description": "You are signed in, but this account is not on the list of people allowed to use this application."
+    }
   }
 }

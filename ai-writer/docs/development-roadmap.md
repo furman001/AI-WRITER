@@ -6,8 +6,8 @@ Legend: ✅ done · ⏭ next · ⬜ planned
 |---|---|---|---|
 | 0 ✅ | Architecture and planning, ADRs, decisions D1-D15 | n/a | Approved specification |
 | 1 ✅ | **Foundation**: repo, FastAPI skeleton, async DB + Alembic baseline, error/logging/health, React shell, EN/UR + RTL, CI, tests | 0 | Backend and frontend run, test and build (this ZIP) |
-| 2 ⏭ | Database and authentication: profiles, settings, Supabase Auth, JWT verification, principal, signup restriction, cross-user isolation tests; **decide D16 (enforceable RLS)** | 1 | A restricted user can sign in; every route classified and isolated |
-| 3 ⬜ | App shell with real data: auth screens, protected routes, dashboard on user data, generated API client types | 2 | Authenticated navigation |
+| 2 ✅ | Database and authentication: profiles, settings, Supabase Auth, JWT verification, principal, signup restriction, cross-user isolation tests; **decide D16 (enforceable RLS)** | 1 | A restricted user can sign in; every route classified and isolated |
+| 3 ⏭ | App shell with real data: auth screens, protected routes, dashboard on user data, generated API client types | 2 | Authenticated navigation |
 | 4 ⬜ | Core document management: documents, folders, trash, autosave endpoint with revision conflicts, search | 2, 3 | Create/edit/save/delete with ownership |
 | 5 ⬜ | AI writing engine: provider interface + first provider (D3), prompts, structured output, usage metering, streaming | 4 | Validated proposals; nothing applied automatically |
 | 6 ⬜ | Rich-text editor and revisions: toolbar, selection-scoped AI actions, accept/reject/regenerate, version history, TXT/Markdown export, RTL editing | 4, 5 | Edits touch only the selection; recovery works |
