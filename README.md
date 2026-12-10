@@ -1,4 +1,4 @@
-# AI Writer — Phase 1 Foundation + Phase 2 Sign-in
+# AI Writer
 
 AI Writer is a personal AI writing and document-management application, designed so it can grow
 into a SaaS product later. **Phase 1 is the foundation only**: a runnable FastAPI backend, a
