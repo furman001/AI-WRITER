@@ -1,0 +1,8 @@
+# Normalise line endings so scripts and Docker files work on Windows checkouts too.
+* text=auto
+*.sh text eol=lf
+*.sql text eol=lf
+Dockerfile text eol=lf
+*.png binary
+*.woff binary
+*.woff2 binary

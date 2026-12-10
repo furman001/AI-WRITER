@@ -1,0 +1,117 @@
+"""Typed application settings.
+
+Values come from environment variables, optionally from ``backend/.env``. Only settings that
+Phase 1 actually uses are defined here; optional future integrations (AI providers, Supabase,
+storage, search) are added in the phase that needs them, so the app starts without them.
+"""
+
+import json
+from functools import lru_cache
+from typing import Annotated, Any, Literal
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
+
+Environment = Literal["development", "test", "production"]
+LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+
+ASYNC_DRIVER = "postgresql+asyncpg"
+
+
+def normalize_database_url(raw: str) -> str:
+    """Return a SQLAlchemy asyncpg URL.
+
+    Accepts ``postgres://`` and ``postgresql://`` URLs (as copied from Supabase) and converts
+    them to the asyncpg driver. Translates ``sslmode=`` (libpq) to ``ssl=`` (asyncpg).
+    """
+    try:
+        url = make_url(raw.strip())
+    except ArgumentError as exc:
+        raise ValueError("DATABASE_URL is not a valid database URL") from exc
+
+    driver = ASYNC_DRIVER if url.drivername in {"postgres", "postgresql"} else url.drivername
+    if driver != ASYNC_DRIVER:
+        raise ValueError(f"DATABASE_URL must use PostgreSQL with asyncpg ({ASYNC_DRIVER}://...)")
+
+    query = dict(url.query)
+    if "sslmode" in query:
+        query["ssl"] = query.pop("sslmode")
+    return url.set(drivername=driver, query=query).render_as_string(hide_password=False)
+
+
+class Settings(BaseSettings):
+    """Application settings."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    app_name: str = "AI Writer"
+    environment: Environment = "development"
+    log_level: LogLevel = "INFO"
+    log_json: bool | None = None
+
+    cors_origins: Annotated[list[str], NoDecode] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
+
+    database_url: SecretStr
+    db_pool_size: int = Field(default=5, ge=1, le=50)
+    db_max_overflow: int = Field(default=10, ge=0, le=100)
+    db_pool_timeout: float = Field(default=30.0, gt=0)
+    db_connect_timeout: float = Field(default=5.0, gt=0)
+    db_ping_timeout: float = Field(default=3.0, gt=0)
+    db_echo: bool = False
+
+    @field_validator("log_json", mode="before")
+    @classmethod
+    def _empty_log_json_is_auto(cls, value: Any) -> Any:
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _parse_cors_origins(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            text = value.strip()
+            if text.startswith("["):
+                return json.loads(text)
+            return [item.strip() for item in text.split(",") if item.strip()]
+        return value
+
+    @field_validator("cors_origins", mode="after")
+    @classmethod
+    def _validate_cors_origins(cls, value: list[str]) -> list[str]:
+        cleaned = [origin.rstrip("/") for origin in value]
+        if "*" in cleaned:
+            raise ValueError("CORS_ORIGINS must list explicit origins; '*' is not allowed")
+        return cleaned
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value: Any) -> Any:
+        if isinstance(value, SecretStr):
+            value = value.get_secret_value()
+        if isinstance(value, str):
+            return SecretStr(normalize_database_url(value))
+        return value
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment == "production"
+
+    @property
+    def use_json_logs(self) -> bool:
+        """JSON logs in production unless explicitly overridden."""
+        return self.is_production if self.log_json is None else self.log_json
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Load settings once per process. Raises a clear validation error if misconfigured."""
+    return Settings()

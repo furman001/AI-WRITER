@@ -1,0 +1,145 @@
+# Security and Authorization Design
+
+Status: design for Phase 2 onward, with the Phase 1 pieces already implemented
+(see "Implemented in Phase 1"). This document **replaces** the Row-Level Security wording in
+the earlier Architecture Specification v1.0, which was wrong in one respect (section 2).
+
+## 1. The authorization boundary (what actually protects user data)
+
+**The backend application is the authorization boundary.**
+
+```
+Browser ──JWT──▶ FastAPI ──▶ Service ──▶ Repository ──SQL (owner_id = :user)──▶ PostgreSQL
+                  │ verifies token        │ receives a Principal   │ every query is scoped
+                  │ builds Principal      │ never a raw user id    │ by the principal's id
+```
+
+1. **Authentication.** The browser signs in with Supabase Auth and receives a short-lived JWT.
+   FastAPI verifies the signature against Supabase's published signing keys (JWKS), and checks
+   `iss`, `aud` (`authenticated`) and `exp`. The user ID is the `sub` claim (a UUID).
+2. **Identity propagation.** The verified `sub` becomes an immutable `Principal` object created
+   once per request by a FastAPI dependency. It is passed to services and from there to
+   repositories as a typed argument. User identity is **never** read from a request body, query
+   string or path parameter. Background jobs carry `owner_id` in the `jobs` row and rebuild the
+   principal from it; a job payload cannot name a different owner.
+3. **Repository scoping.** Every repository method that touches a user-owned table takes the
+   principal and adds `WHERE owner_id = :principal_id`. There is deliberately no
+   "get by id" without an owner. A resource that exists but belongs to someone else is
+   indistinguishable from one that does not exist: both return `404 NOT_FOUND`.
+4. **Database-enforced consistency** (works even through a privileged connection, see 3.2):
+   `owner_id NOT NULL`, and composite foreign keys so a child row can never point at a parent
+   owned by a different user (see `docs/database.md`).
+
+## 2. Correction: Row-Level Security does NOT protect the backend's queries
+
+The earlier specification described RLS as a "second protection layer" for backend queries.
+**That was incorrect.** PostgreSQL bypasses RLS for:
+
+- roles with the `BYPASSRLS` attribute, which includes Supabase's `service_role` and the
+  `postgres` role;
+- superusers;
+- the **table owner**, unless the table uses `FORCE ROW LEVEL SECURITY`.
+
+The backend connects to Supabase Postgres with a privileged connection string (the migration
+and owner role, typically `postgres`). RLS policies are therefore **not evaluated** for any
+query the backend makes. A bug in a repository (a missing `owner_id` filter) would not be caught
+by RLS. We do not claim otherwise.
+
+### What RLS is still used for
+
+Supabase automatically exposes every table in the `public` schema through its own REST "Data
+API", usable with the public `anon` key and with any logged-in user's JWT. To make sure nobody
+can bypass FastAPI by calling that API directly:
+
+- **Every table gets `ENABLE ROW LEVEL SECURITY` and no policies for `anon` / `authenticated`**
+  (deny-all). Additionally `REVOKE ALL` on application tables from `anon` and `authenticated`,
+  and (optionally) switch the Data API off in the Supabase dashboard.
+- This protects a *different attack path* (direct Data API access). It is not protection for
+  backend queries.
+
+### Optional hardening: enforceable RLS for backend queries (decision D16, not adopted yet)
+
+RLS can protect backend queries only if the connection is not privileged:
+
+- Migrations run as `app_migrator` (table owner). The API and worker connect as a separate
+  login role `app_backend` that is **not** the owner and does **not** have `BYPASSRLS`.
+- Policies on each owned table: `USING (owner_id = current_setting('app.user_id')::uuid)`.
+- Every request transaction starts with `SELECT set_config('app.user_id', :uid, true)`
+  (transaction-local, so it is safe with connection pools).
+- Costs: every database access must run inside a transaction that sets the user; jobs and
+  administrative tasks need a deliberate, audited bypass path; migrations need role management.
+
+Recommendation: decide at the start of Phase 2. If adopted, repository scoping remains the
+primary control and RLS becomes a genuine second layer, verified by tests that connect as
+`app_backend` with a wrong `app.user_id` and expect zero rows. Until then the documentation and
+tests treat repository scoping as the only backend authorization layer.
+
+## 3. Credentials
+
+| Credential | Where it lives | Never |
+|---|---|---|
+| Supabase **service-role key** | Backend/worker environment variables only | Browser, `VITE_*` variables, git, logs |
+| Database URL (privileged) | Backend/worker environment variables only | Browser, git, logs, error responses |
+| Supabase **anon key** and project URL | Frontend (public by design, Phase 2) | — |
+| AI provider keys (Phase 5+) | Backend environment variables only | Browser, prompts, logs |
+
+Everything prefixed `VITE_` is embedded in the public JavaScript bundle. `frontend/.env.example`
+repeats this warning. The `service-role` key bypasses RLS **and** Storage policies: leaking it
+exposes all data, so it is never given to a browser, even "just for testing".
+
+## 4. Storage (Phase 7)
+
+- Private bucket, no public policies. The browser never receives storage credentials.
+- The backend authorizes the user (principal owns the `files` row), then either streams the file
+  or issues a **short-lived signed URL** (about 60 seconds). The service-role key makes the
+  signing call; it bypasses Storage policies, so authorization is the backend's job.
+- Object keys are generated by the server: `{owner_id}/{file_id}` (no user-supplied paths).
+- Downloads use `Content-Disposition: attachment`. User-uploaded HTML or SVG is never served
+  inline from an application origin (stored-XSS risk).
+- Validation: extension allow-list, content signature check, size/page/time limits, encrypted
+  or corrupt files rejected, parsers run in the worker with resource limits.
+
+## 5. Signup control (personal release)
+
+Disable "Allow new users to sign up" in Supabase and create your user from the dashboard (or
+invite by email). Supabase has no built-in allow-list, so Phase 2 also adds an optional
+`ALLOWED_EMAILS` check in the backend principal dependency. Open signup is a Phase 12 (SaaS)
+feature and requires quotas and abuse controls first.
+
+## 6. Cross-user isolation tests (required for every resource path)
+
+Rule: **no user-scoped route ships without a cross-user test.**
+
+- `backend/tests/route_policy.py` lists every route as `public` or `user_scoped`.
+  `test_route_policy.py` fails if a route is added without a classification, or if a stale
+  entry remains. (Implemented in Phase 1; currently all three routes are `public`.)
+- Phase 2 adds `test_cross_user_isolation.py`: two users A and B and, for every `user_scoped`
+  route and HTTP method, assertions that B cannot read, list, update, delete, export, download
+  or attach AI tasks to A's resources, and that A's IDs return `404` for B.
+- The isolation test iterates over `ROUTE_POLICY`, so a new `user_scoped` route without an
+  isolation case fails the suite.
+- If D16 (enforceable RLS) is adopted, additional tests connect as `app_backend` and verify
+  that queries without the right `app.user_id` return nothing.
+
+## 7. AI-specific security (Phase 5+)
+
+- Uploaded documents and web pages are untrusted data, delimited in prompts and never treated
+  as instructions. Model output never triggers writes, tool calls or file operations; the only
+  write path from AI is a user pressing Accept.
+- Provider-bound context is minimised; prompts and completions are not logged.
+- Per-user rate limits and token budgets protect against runaway cost.
+
+## 8. Implemented in Phase 1
+
+| Control | Where | Test |
+|---|---|---|
+| Security headers (nosniff, frame deny, no-referrer, no-store; HSTS in production) | `app/core/security.py` | `test_security_headers_and_cors.py` |
+| Explicit CORS origins; wildcard rejected; no cookies/credentials | `app/main.py`, `app/core/config.py` | same, `test_config.py` |
+| Stable error envelope; no stack traces or input echoed | `app/core/errors.py` | `test_errors.py` |
+| Database URL stored as `SecretStr`, never printed or returned | `app/core/config.py` | `test_config.py`, `test_health.py` |
+| API docs disabled in production | `app/main.py` | `test_security_headers_and_cors.py` |
+| Route authorization policy registry | `tests/route_policy.py` | `test_route_policy.py` |
+| Layered dependency rule | `tests/test_architecture.py` | itself |
+| No secrets in the frontend | `frontend/.env.example` (public values only) | review |
+
+Not in Phase 1 (by design): authentication, rate limiting, file handling, AI calls.
