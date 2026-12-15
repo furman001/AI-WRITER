@@ -33,3 +33,7 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Uploaded files (never commit user data)
+backend/storage/
+storage/

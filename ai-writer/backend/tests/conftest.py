@@ -7,6 +7,7 @@ unreachable database fails the run instead of silently skipping.
 
 import asyncio
 import os
+import tempfile
 from collections.abc import AsyncIterator
 from pathlib import Path
 
@@ -44,6 +45,9 @@ def make_settings(**overrides: object) -> Settings:
         "log_level": "WARNING",
         "db_connect_timeout": 2,
         "db_ping_timeout": 3,
+        # No background worker in tests: they run jobs explicitly. Files go to a throwaway folder.
+        "job_worker_enabled": False,
+        "storage_dir": str(Path(tempfile.gettempdir()) / "ai-writer-test-storage"),
     }
     values.update(overrides)
     # _env_file=None: tests must not depend on a developer's local backend/.env.
@@ -92,7 +96,12 @@ def clean_identity_tables(requires_db: None) -> None:
         engine = create_async_engine(TEST_DATABASE_URL)
         try:
             async with engine.begin() as connection:
-                await connection.execute(text("TRUNCATE profiles, user_settings CASCADE"))
+                await connection.execute(
+                    text(
+                        "TRUNCATE profiles, user_settings, documents, folders, jobs, files, "
+                        "images, document_versions CASCADE"
+                    )
+                )
         finally:
             await engine.dispose()
 

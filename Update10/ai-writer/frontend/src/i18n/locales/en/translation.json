@@ -1,0 +1,251 @@
+{
+  "app": {
+    "name": "AI Writer",
+    "tagline": "Your intelligent writing workspace"
+  },
+  "common": {
+    "skipToContent": "Skip to main content",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "soon": "Soon",
+    "phase": "Phase {{phase}}",
+    "save": "Save",
+    "saved": "Preferences saved"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "nav": {
+    "primary": "Main navigation",
+    "dashboard": "Dashboard",
+    "documents": "Documents",
+    "writing": "AI Writing",
+    "research": "Research",
+    "files": "Files",
+    "settings": "Settings"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "See your writing workspace and the health of the application at a glance.",
+    "status": {
+      "title": "System status",
+      "description": "Live connection between this app and its backend.",
+      "api": "API",
+      "database": "Database",
+      "ok": "Operational",
+      "unavailable": "Unavailable",
+      "unreachable": "Unreachable",
+      "unknown": "Unknown",
+      "checking": "Checking…"
+    },
+    "about": {
+      "title": "Application",
+      "version": "Version",
+      "environment": "Environment",
+      "apiVersion": "API version"
+    },
+    "recent": {
+      "title": "Recent documents",
+      "emptyTitle": "No documents yet",
+      "emptyDescription": "Create a document and it will appear here.",
+      "open": "Recent documents list"
+    },
+    "roadmap": {
+      "title": "Coming next",
+      "description": "Planned capabilities and the roadmap phase that delivers each one.",
+      "planned": "Planned"
+    }
+  },
+  "features": {
+    "documents": "Document management",
+    "ai_writing": "AI writing tools",
+    "editor": "Rich-text editor",
+    "files": "File upload and analysis",
+    "research": "AI research",
+    "export": "Document export"
+  },
+  "environment": {
+    "development": "Development",
+    "test": "Test",
+    "production": "Production"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Personalise how AI Writer looks and speaks.",
+    "preferences": {
+      "title": "Preferences",
+      "description": "Stored in this browser only.",
+      "language": "Interface language",
+      "languageHint": "Urdu switches the interface to a right-to-left layout.",
+      "theme": "Appearance",
+      "invalid": "Choose a valid option."
+    },
+    "theme": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Match system"
+    }
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "NETWORK_ERROR": "Cannot reach the server. Check that the backend is running.",
+    "SERVICE_UNAVAILABLE": "The service is not ready yet.",
+    "INVALID_RESPONSE": "The server sent an unexpected response.",
+    "INTERNAL_ERROR": "The server hit an unexpected error.",
+    "unknown": "An unexpected error occurred.",
+    "requestId": "Request ID: {{id}}",
+    "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+    "FORBIDDEN": "This account is not allowed to use the application.",
+    "NOT_FOUND": "That item could not be found.",
+    "CONFLICT": "That is not possible in the current state.",
+    "REVISION_CONFLICT": "This document was changed somewhere else.",
+    "RATE_LIMITED": "Too many AI requests. Wait a minute and try again.",
+    "UPSTREAM_ERROR": "The AI service could not answer. Try again in a moment.",
+    "VALIDATION_ERROR": "That request was not accepted. Select less text and try again.",
+    "AI_KEY_REJECTED": "The AI provider rejected the request. Check GEMINI_API_KEY and GEMINI_MODEL in backend/.env, then restart the backend.",
+    "AI_MODEL_NOT_FOUND": "The AI model was not found. Check GEMINI_MODEL in backend/.env, then restart the backend.",
+    "AI_QUOTA_EXCEEDED": "The AI provider's usage limit was reached. Wait a while and try again."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist.",
+    "back": "Back to dashboard"
+  },
+  "editor": {
+    "label": "Document editor"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Sign in",
+      "subtitle": "Use the account created for you to open your writing workspace.",
+      "email": "Email address",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "invalidCredentials": "The email or password is incorrect.",
+      "network": "Could not reach the sign-in service. Check your internet connection and try again.",
+      "unknown": "Sign-in failed. Please try again.",
+      "notConfigured": "Sign-in is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in frontend/.env.local, then restart the dev server.",
+      "emailRequired": "Enter your email address.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "emailNotConfirmed": "This email address has not been confirmed yet. Confirm it in your inbox, or ask the administrator to confirm the account.",
+      "rateLimited": "Too many attempts. Wait a few minutes and try again."
+    },
+    "signOut": "Sign out",
+    "accessDenied": {
+      "title": "Access not allowed",
+      "description": "You are signed in, but this account is not on the list of people allowed to use this application."
+    }
+  },
+  "documents": {
+    "title": "Documents",
+    "subtitle": "Create, open and organise your writing.",
+    "new": "New document",
+    "creating": "Creating…",
+    "untitled": "Untitled document",
+    "tabs": {
+      "label": "Document views",
+      "active": "Documents",
+      "trash": "Trash"
+    },
+    "updated": "Updated {{when}}",
+    "open": "Open",
+    "trash": "Move to trash",
+    "restore": "Restore",
+    "deleteForever": "Delete forever",
+    "confirmDelete": "Delete “{{title}}” forever? This cannot be undone.",
+    "empty": {
+      "title": "No documents yet",
+      "description": "Create your first document to start writing."
+    },
+    "emptyTrash": {
+      "title": "The trash is empty",
+      "description": "Documents you move to the trash wait here until you restore or delete them."
+    },
+    "actionFailed": "That did not work. Please try again.",
+    "search": {
+      "label": "Search documents",
+      "placeholder": "Search titles and text…"
+    },
+    "sort": {
+      "label": "Sort by",
+      "updated": "Last edited",
+      "created": "Newest created",
+      "title": "Title (A–Z)"
+    },
+    "noMatches": {
+      "title": "No matching documents",
+      "description": "Try different words, or clear the search box."
+    },
+    "duplicate": "Duplicate",
+    "copyOf": "{{title}} (copy)",
+    "moveLabel": "Move to folder",
+    "noFolder": "No folder"
+  },
+  "editorPage": {
+    "back": "All documents",
+    "titleLabel": "Document title",
+    "titlePlaceholder": "Untitled document",
+    "status": {
+      "saved": "All changes saved",
+      "saving": "Saving…",
+      "unsaved": "Unsaved changes",
+      "error": "Could not save",
+      "conflict": "Not saved",
+      "readOnly": "In the trash"
+    },
+    "retry": "Try saving again",
+    "conflict": {
+      "title": "This document changed somewhere else",
+      "description": "It was saved from another tab or device after you opened it. Your latest edits here were not saved. Reload to see the current version (your unsaved edits will be lost).",
+      "reload": "Reload the document"
+    },
+    "trashed": {
+      "title": "This document is in the trash",
+      "description": "Restore it to edit it again.",
+      "restore": "Restore"
+    },
+    "notFound": {
+      "title": "Document not found",
+      "description": "It may have been deleted permanently."
+    }
+  },
+  "folders": {
+    "label": "Folders",
+    "all": "All documents",
+    "none": "No folder",
+    "new": "New folder",
+    "nameLabel": "Folder name",
+    "namePlaceholder": "Folder name",
+    "create": "Create",
+    "save": "Save",
+    "cancel": "Cancel",
+    "rename": "Rename folder",
+    "delete": "Delete folder",
+    "confirmDelete": "Delete the folder “{{name}}”? Its documents are kept and move out of the folder.",
+    "nameTaken": "You already have a folder with that name.",
+    "failed": "The folder could not be saved. Please try again."
+  },
+  "ai": {
+    "toolbar": "AI writing tools",
+    "improve": "Improve",
+    "summarize": "Summarize",
+    "translate_to_urdu": "Translate to Urdu",
+    "translate_to_english": "Translate to English",
+    "continue": "Continue writing",
+    "thinking": "Thinking…",
+    "scopeSelection": "Working on your selected text.",
+    "scopeDocument": "Working on the whole document (select text to use only part of it).",
+    "suggestion": "AI suggestion",
+    "replace": "Replace text",
+    "insert": "Insert below",
+    "discard": "Discard",
+    "retry": "Try again",
+    "noText": "Write or select some text first.",
+    "changed": "The text changed after this suggestion was made, so it was not applied. Run the action again.",
+    "notice": "Nothing changes until you accept a suggestion."
+  }
+}

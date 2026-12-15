@@ -33,7 +33,7 @@ export const mePayload = {
     email: 'appwrite01@gmail.com',
     display_name: null,
     created_at: '2026-12-10T00:00:00Z',
-    settings: { ui_language: 'en', theme: 'system' },
+    settings: { ui_language: 'en', theme: 'system', is_customized: false },
   },
   meta: { request_id: 'req-me-1' },
 }
@@ -85,6 +85,7 @@ export function mockApi(handlers: Record<string, Handler>) {
   const all: Record<string, Handler> = {
     '/api/v1/me': () => jsonResponse(mePayload),
     '/api/v1/me/settings': () => jsonResponse(mePayload),
+    '/api/v1/documents': () => jsonResponse({ data: [], meta: { request_id: 'req-docs-1' } }),
     ...handlers,
   }
   const fetchMock = vi.fn((input: RequestInfo | URL) => {

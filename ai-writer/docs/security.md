@@ -89,6 +89,10 @@ exposes all data, so it is never given to a browser, even "just for testing".
 
 ## 4. Storage (Phase 7)
 
+Implemented in Phase 7 part 1 with a local private folder (ADR 0028); the rules below hold for
+Supabase Storage later. The file name is sent in the `X-Filename` header (not the URL) so access
+logs never record it, and logs never contain file names or text.
+
 - Private bucket, no public policies. The browser never receives storage credentials.
 - The backend authorizes the user (principal owns the `files` row), then either streams the file
   or issues a **short-lived signed URL** (about 60 seconds). The service-role key makes the
@@ -173,3 +177,92 @@ Not in Phase 1 (by design): authentication, rate limiting, file handling, AI cal
   browser's local storage (supabase-js default), so an XSS bug would expose it; the app ships a
   strict set of response headers and never renders untrusted HTML. Login attempts are rate-limited
   by Supabase, not by this backend. Passwords never reach the backend.
+
+## 10. Implemented in Phase 3 (documents)
+
+- **Routes** (all `user_scoped`): `GET/POST /api/v1/documents`, `GET/PATCH/DELETE
+  /api/v1/documents/{id}`, `POST /api/v1/documents/{id}/restore`, `DELETE
+  /api/v1/documents/{id}/permanent`.
+- **Scoping**: every repository function filters by `owner_id = principal.user_id`; there is no
+  function that takes an owner id. "Not yours" and "does not exist" are both `404`.
+- **Input**: bodies reject unknown fields (so `owner_id` cannot be sent), titles are limited to
+  255 characters, content must be a ProseMirror `doc` of at most 1,000,000 bytes.
+- **Lost-update protection**: saves must name the revision they were based on (`409` otherwise).
+- **Tests**: `test_documents.py` and the document cases in `test_cross_user_isolation.py` (user B
+  cannot list, read, edit, trash, restore or permanently delete user A's documents, and cannot
+  choose the owner on create).
+- **Logs** never contain document text or titles.
+- **Known limits**: no sharing, no version history yet (Phase 6), no rate limits.
+
+### Phase 4 additions (search, sort, duplicate)
+
+- `GET /api/v1/documents?q=...&sort=...` searches only the caller's own documents (title and
+  plain text), case-insensitive. `%`, `_` and `\\` in the search text are matched literally;
+  the text is a bound parameter. Search text is limited to 100 characters; `sort` is one of
+  `updated`, `created`, `title` (anything else is `422`).
+- `POST /api/v1/documents/{id}/duplicate` copies only a document the caller owns (otherwise `404`).
+- Tests: search/sort/duplicate cases in `test_documents.py`, and
+  `test_user_b_cannot_duplicate_or_search_user_a_documents` in `test_cross_user_isolation.py`.
+- Search text is not logged.
+
+### Phase 4 additions (folders)
+
+- **Routes** (all `user_scoped`): `GET/POST /api/v1/folders`, `PATCH/DELETE /api/v1/folders/{id}`,
+  `PUT /api/v1/documents/{id}/folder`; `folder_id` / `unfiled` filters on the document list and
+  `folder_id` on document creation.
+- Every folder query filters by `owner_id`; names are unique per user, and a name used by another
+  user is never revealed (user B can reuse it). The composite key `(folder_id, owner_id)` makes it
+  impossible for the database to hold a document in someone else's folder; the API answers `404`.
+- Tests: `test_folders.py` and four folder cases in `test_cross_user_isolation.py`.
+
+## 11. Implemented in Phase 5 (AI writing)
+
+- **Key handling**: `GEMINI_API_KEY` lives only in `backend/.env` (or the host's secret store). It is
+  a `SecretStr`, sent only in the `x-goog-api-key` header, never in a URL, response or log. The
+  browser only talks to this backend.
+- **Route** `POST /api/v1/ai/transform` (`user_scoped`): requires sign-in and the allow-list;
+  unknown fields are rejected; input is limited (`AI_MAX_INPUT_CHARS`, default 20000); each user
+  is limited (`AI_REQUESTS_PER_MINUTE`, default 10).
+- **Logs** record provider, action, character counts and duration, never document text, prompts
+  or answers (tested). Provider errors keep only the HTTP status code.
+- **Prompt injection**: document text is passed as marked data with an instruction not to follow
+  instructions inside it. This reduces, but cannot remove, the risk. The AI can only return text;
+  it cannot call tools, and the person must accept before anything changes.
+- **Privacy**: text you send leaves this app and goes to Google. On the free tier Google may use
+  it to improve its products (verify the current terms). Do not use sensitive documents there.
+- **Tests**: `test_ai.py` (every action, validation, limits, 503/502/429, no leaking, rate limit
+  per user, Gemini adapter against a fake server). No real Gemini call is part of the tests.
+
+### Clock skew and AI diagnostics (Update 11)
+
+- Sign-in tokens are checked with a small tolerance (`AUTH_CLOCK_SKEW_SECONDS`, default 30, at
+  most 600) for the difference between the token's times and this computer's clock. It is not a
+  fix for a wrong PC clock: a clock that is minutes off should be corrected, because a larger
+  tolerance also accepts expired tokens for that long.
+- For Gemini key, permission or model problems (HTTP 400, 401, 403, 404) the backend log now
+  includes Google's own status and message (cut to 200 characters). Other statuses log only the
+  code, since those bodies could echo parts of the request.
+
+## Version history (Phase 6 Part B)
+
+Versions are created by the server from the document's saved state (no client-sent content), every
+query filters by `owner_id` and `document_id`, and a version id of another document or user returns
+404. Logs never contain version content. Cross-user tests: `test_user_b_cannot_read_create_or_restore_user_a_versions`.
+Editor links accept only http, https and mailto and open with `rel="noopener noreferrer nofollow"`.
+
+## Images in documents (Phase 7 Part 2)
+
+Pictures are validated from their bytes (PNG, JPEG, WebP, GIF; SVG refused), limited to 5 MB, stored
+in private storage and only readable by their owner through `GET /api/v1/images/{id}` (404 for
+anyone else; test `test_user_b_cannot_read_user_a_images`). Responses carry `nosniff`, a
+`sandbox` Content-Security-Policy and `private` caching. Documents store only the picture id, and
+the editor ignores pictures with an outside address, so a document cannot make the browser contact
+another site. Images are not re-encoded: metadata inside a photo (for example location) is kept.
+
+## OCR (Phase 7 Part 3)
+
+A file is sent to the AI provider (Google Gemini) only after the owner confirms in the Files page;
+the server accepts the request only for the owner's own file in the `needs_ocr` state (404 for
+another user, 409 otherwise) and rate-limits it. The API key stays in `backend/.env`. The model is
+told to treat the file as data; its answer is stored as plain text in a new document. Logs never
+contain file names, text or the file. Tests: `tests/test_ocr.py` and the isolation test list.

@@ -14,13 +14,16 @@ dependencies = [
     "alembic>=1.13",
     "structlog>=24.1",
     "pyjwt[crypto]>=2.15.1",
+    # Calls the AI provider (Phase 5); also used by the tests.
+    "httpx>=0.27",
+    "pypdf>=7.3.1",
+    "python-docx>=1.2.0",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=8.3",
     "pytest-asyncio>=0.24",
-    "httpx>=0.27",
     "ruff>=0.6",
     "mypy>=1.11",
 ]

@@ -5,7 +5,8 @@ export interface AuthSession {
   accessToken: string
 }
 
-export type SignInErrorCode = 'INVALID_CREDENTIALS' | 'NETWORK' | 'UNKNOWN'
+export type SignInErrorCode =
+  'INVALID_CREDENTIALS' | 'EMAIL_NOT_CONFIRMED' | 'RATE_LIMITED' | 'NETWORK' | 'UNKNOWN'
 
 export class SignInError extends Error {
   readonly code: SignInErrorCode

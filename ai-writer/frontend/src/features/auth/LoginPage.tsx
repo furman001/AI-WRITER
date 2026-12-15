@@ -18,6 +18,8 @@ const inputClass =
 
 const ERROR_KEYS = {
   INVALID_CREDENTIALS: 'auth.signIn.invalidCredentials',
+  EMAIL_NOT_CONFIRMED: 'auth.signIn.emailNotConfirmed',
+  RATE_LIMITED: 'auth.signIn.rateLimited',
   NETWORK: 'auth.signIn.network',
   UNKNOWN: 'auth.signIn.unknown',
 } as const satisfies Record<SignInErrorCode, string>

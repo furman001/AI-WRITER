@@ -34,6 +34,10 @@ export function createSupabaseAuthClient(url: string, publishableKey: string): A
       }
       if (!error) return
       if (error instanceof AuthRetryableFetchError) throw new SignInError('NETWORK')
+      if (error.code === 'email_not_confirmed') throw new SignInError('EMAIL_NOT_CONFIRMED')
+      if (error.status === 429 || error.code === 'over_request_rate_limit') {
+        throw new SignInError('RATE_LIMITED')
+      }
       if (error.code === 'invalid_credentials' || error.status === 400) {
         throw new SignInError('INVALID_CREDENTIALS')
       }

@@ -14,5 +14,5 @@ async def test_overview_describes_planned_features(client: httpx.AsyncClient) ->
     assert data["api_version"] == "v1"
     keys = [feature["key"] for feature in data["features"]]
     assert keys == ["documents", "ai_writing", "editor", "files", "research", "export"]
-    # Nothing beyond the Phase 1 foundation is available yet.
-    assert all(feature["available"] is False for feature in data["features"])
+    available = {feature["key"] for feature in data["features"] if feature["available"]}
+    assert available == {"documents"}

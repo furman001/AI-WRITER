@@ -29,3 +29,10 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
 })
+
+// jsdom has no layout engine; ProseMirror asks for these when it scrolls the caret into view.
+const noRects = () => ({ length: 0, item: () => null, [Symbol.iterator]: [][Symbol.iterator] })
+const emptyRect = () => new DOMRect(0, 0, 0, 0)
+Range.prototype.getClientRects = noRects as unknown as Range['getClientRects']
+Range.prototype.getBoundingClientRect = emptyRect
+document.elementFromPoint = () => null

@@ -2,6 +2,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { setAccessTokenProvider } from '@/lib/api'
+import { removeStorage } from '@/lib/utils/storage'
+import { PREFERENCES_APPLIED_KEY } from '@/app/useApplySavedPreferences'
 import { AuthContext } from './auth-context'
 import type { AuthContextValue } from './auth-context'
 import type { AuthClient, AuthSession } from './types'
@@ -56,6 +58,8 @@ export function AuthProvider({ client, children }: AuthProviderProps) {
       },
       signOut: async () => {
         await client?.signOut()
+        // The next sign-in on this browser adopts that account's saved preferences again.
+        removeStorage(PREFERENCES_APPLIED_KEY)
         setSession(null)
         queryClient.clear()
       },

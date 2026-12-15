@@ -12,6 +12,10 @@ interface RequestOptions {
   signal?: AbortSignal
   /** JSON body for PATCH/POST requests. */
   body?: unknown
+  /** A file sent as the raw request body (uploads). The name travels in a header, not the URL. */
+  file?: File
+  /** Raw bytes sent as the body with no file name (pictures for documents). */
+  binary?: Blob
 }
 
 /**
@@ -20,7 +24,7 @@ interface RequestOptions {
  * Throws ApiError for HTTP errors, network failures and responses that break the contract.
  */
 export async function apiRequest<S extends z.ZodType>(
-  method: 'GET' | 'PATCH' | 'POST',
+  method: 'GET' | 'PATCH' | 'POST' | 'PUT' | 'DELETE',
   path: string,
   schema: S,
   options: RequestOptions = {},
@@ -29,13 +33,22 @@ export async function apiRequest<S extends z.ZodType>(
   const token = await getAccessToken()
   if (token) headers.Authorization = `Bearer ${token}`
   if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  if (options.file) {
+    headers['Content-Type'] = 'application/octet-stream'
+    headers['X-Filename'] = encodeURIComponent(options.file.name)
+  }
+
+  if (options.binary) headers['Content-Type'] = 'application/octet-stream'
 
   let response: Response
   try {
     response = await fetch(`${getApiBaseUrl()}${path}`, {
       method,
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body:
+        options.file ??
+        options.binary ??
+        (options.body === undefined ? undefined : JSON.stringify(options.body)),
       signal: options.signal,
     })
   } catch (error) {
@@ -72,3 +85,26 @@ export const apiGet = <S extends z.ZodType>(
   schema: S,
   options: { signal?: AbortSignal } = {},
 ) => apiRequest('GET', path, schema, options)
+
+/** Download a protected file as a Blob (the browser cannot add the sign-in header to a link). */
+export async function apiDownload(path: string): Promise<Blob> {
+  const headers: Record<string, string> = {}
+  const token = await getAccessToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+  let response: Response
+  try {
+    response = await fetch(`${getApiBaseUrl()}${path}`, { headers })
+  } catch {
+    throw new ApiError(0, 'NETWORK_ERROR', 'Unable to reach the server.')
+  }
+  if (!response.ok) {
+    const payload: unknown = await response.json().catch(() => null)
+    const parsed = errorEnvelopeSchema.safeParse(payload)
+    if (parsed.success) {
+      const { code, message, request_id } = parsed.data.error
+      throw new ApiError(response.status, code, message, request_id ?? null)
+    }
+    throw new ApiError(response.status, 'HTTP_ERROR', `Request failed with ${response.status}.`)
+  }
+  return response.blob()
+}

@@ -54,6 +54,19 @@ class NotFoundError(AppError):
     default_message = "The requested resource was not found."
 
 
+class ConflictError(AppError):
+    status_code = 409
+    code = "CONFLICT"
+    default_message = "The request conflicts with the current state of the resource."
+
+
+class RevisionConflictError(ConflictError):
+    """The document was changed elsewhere since the client last loaded it."""
+
+    code = "REVISION_CONFLICT"
+    default_message = "The document was changed elsewhere. Reload it to continue."
+
+
 class AuthenticationError(AppError):
     status_code = 401
     code = "UNAUTHORIZED"
@@ -70,6 +83,38 @@ class ServiceUnavailableError(AppError):
     status_code = 503
     code = "SERVICE_UNAVAILABLE"
     default_message = "The service is not ready to handle requests."
+
+
+class RateLimitedError(AppError):
+    status_code = 429
+    code = "RATE_LIMITED"
+    default_message = "Too many requests. Wait a moment and try again."
+
+
+class FileTooLargeError(AppError):
+    status_code = 413
+    code = "FILE_TOO_LARGE"
+    default_message = "The file is too large."
+
+
+class UnsupportedFileError(AppError):
+    status_code = 415
+    code = "UNSUPPORTED_FILE_TYPE"
+    default_message = "This file type is not supported."
+
+
+class InvalidFileError(AppError):
+    status_code = 422
+    code = "INVALID_FILE"
+    default_message = "The file is empty, damaged or does not match its type."
+
+
+class UpstreamError(AppError):
+    """A service this app depends on (for example the AI provider) failed."""
+
+    status_code = 502
+    code = "UPSTREAM_ERROR"
+    default_message = "An external service failed. Try again in a moment."
 
 
 def _error_response(

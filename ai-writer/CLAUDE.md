@@ -8,7 +8,7 @@ say so and ask before proceeding.
 
 AI Writer: a personal AI writing and document-management app, SaaS-ready later. The owner works
 on Windows with VS Code and PowerShell and receives work as complete files (ZIP or patches).
-Current state: **Phases 1 (foundation) and 2 (profiles, Supabase sign-in, allow-list) complete**; Phase 3 is next (see `docs/development-roadmap.md`).
+Current state: **Phases 1 (foundation), 2 (profiles, Supabase sign-in, allow-list) and 3 (documents + basic editor with autosave, trash) complete**; 4 (search, sort, duplicate, flat folders) complete; 5 (AI writing v1, Gemini) complete; Phase 6 (toolbar, counts, text direction, Word-style formatting, find/replace, version history) and TXT/Markdown export done; Phase 7 part 1 (file upload, job queue, TXT/MD/DOCX/PDF extraction), part 2 (images in the editor, ADR 0030) and part 3 (OCR with Gemini, ADR 0031) done (see `docs/development-roadmap.md`).
 
 ## 2. Working agreement
 
@@ -28,6 +28,7 @@ Modular monolith, separate frontend and backend, API prefix `/api/v1`.
 
 ```
 api  →  modules  →  infrastructure  →  core        (imports may only point rightwards)
+worker (like api) may import modules, infrastructure and core; nothing imports worker except main
 ```
 
 - `app/core`: settings, errors, logging, request context, response envelopes, security helpers.
@@ -60,7 +61,8 @@ Do not use PyMuPDF (AGPL, D4). Do not hard-code an AI provider (D3).
 | ---- | -------------- |
 | `backend/app/core` | Config, errors, logging, request context, envelopes, security helpers |
 | `backend/app/infrastructure/db` | Declarative base, mixins, naming convention, engine and session |
-| `backend/app/modules/*` | Business logic per domain (health, workspace so far) |
+| `backend/app/modules/*` | Business logic per domain (health, workspace, identity, documents, folders, ai, files, jobs, images) |
+| `backend/app/worker` | Job worker: composes modules for background jobs (ADR 0029) |
 | `backend/app/api` | Routers (`v1/`), dependencies (`deps.py`) |
 | `backend/alembic` | Migrations. Alembic owns the schema; never `create_all` |
 | `backend/tests` | pytest tests; `route_policy.py` classifies every route |
@@ -140,15 +142,15 @@ Connection: use the Supabase **session pooler** or direct connection; avoid the 
 
 ## 10. Phase boundaries
 
-Phases 1 and 2 (done): foundation, profiles/settings tables, authentication, principal and
-isolation tests. Phase 3 (next): app shell with real data. Later phases are in `docs/development-roadmap.md`. **Do not implement future
+Phases 1-3 (done): foundation, profiles/settings, authentication, principal, isolation tests,
+documents with a basic editor. Phase 4 (done): search, sort, duplicate, flat folders. Phase 5 (done, v1): AI writing with Gemini (decision D3: Gemini now, Anthropic later). Later phases are in `docs/development-roadmap.md`. **Do not implement future
 phase features early** (AI generation, editor, documents, uploads, research/RAG, agents, billing,
 teams, OCR, hosting config). Build only what the current phase requires, and do not scaffold
 empty placeholder folders for future features. If a task spans phases, propose a split first.
 
 ## 11. Open decisions (ask, do not assume)
 
-D3 AI provider/model/key availability · D5 hosting · D6 web-search provider · D13 OCR ·
+D3 resolved for now: Gemini first, Anthropic later (ADR 0023) · D5 hosting · D6 web-search provider · D13 resolved (ADR 0031) ·
 D16 enforceable RLS via a non-owner role · D17 RTL document editing/export scope ·
 D18 Supabase connection mode. Resolved ones are in `docs/adr/`.
 

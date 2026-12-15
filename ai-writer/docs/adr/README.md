@@ -24,5 +24,16 @@ Format: Context, Decision, Consequences. Status values: Accepted, Proposed, Supe
 | [0018](0018-billing-subscriptions-and-teams-are-not-scaffolde.md) | Billing, subscriptions and teams are not scaffolded | Accepted |
 | [0019](0019-typescript-pinned-to-the-6-x-line.md) | TypeScript pinned to the 6.x line | Accepted |
 | [0020](0020-phase-2-identity-and-sign-in.md) | Phase 2 identity: profiles, JWKS verification, e-mail allow-list | Accepted |
+| [0021](0021-phase-3-documents-and-basic-editor.md) | Phase 3 documents and a basic editor (pulled forward) | Accepted |
+| [0022](0022-phase-4-search-and-flat-folders.md) | Phase 4 search, duplicate and flat folders | Accepted |
+| [0023](0023-phase-5-ai-writing-with-a-provider-interface.md) | Phase 5 AI writing with a provider interface (D3) | Accepted |
+| [0024](0024-phase-6a-editor-toolbar-and-text-direction.md) | Phase 6 Part A editor toolbar, counts, text direction | Accepted |
+| [0025](0025-phase-6a2-word-style-editor-features.md) | Phase 6 A2 Word-style editor features | Accepted |
+| [0026](0026-phase-6b-document-version-history.md) | Phase 6 Part B document version history | Accepted |
+| [0027](0027-phase-6c-export-txt-markdown.md) | Phase 6 C TXT and Markdown export in the browser | Accepted |
+| [0028](0028-phase-7-file-upload-and-private-storage.md) | Phase 7 file upload, private storage, extraction | Accepted |
+| [0029](0029-phase-7-postgresql-job-queue-and-worker.md) | Phase 7 PostgreSQL job queue and worker | Accepted |
+| [0030](0030-phase-7-images-in-documents.md) | Phase 7 images in documents | Accepted |
+| [0031](0031-phase-7-ocr-with-gemini.md) | Phase 7 OCR with the AI provider (D13) | Accepted |
 
-Open decisions (not yet ADRs): D3 AI provider, D5 hosting, D6 search provider, D13 OCR, D16 enforceable RLS, D17 RTL document editing/export, D18 Supabase connection mode. See ../development-roadmap.md.
+Open decisions (not yet ADRs): D3 AI provider, D5 hosting, D6 search provider, D16 enforceable RLS, D17 RTL document editing/export, D18 Supabase connection mode. See ../development-roadmap.md.

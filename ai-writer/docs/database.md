@@ -110,3 +110,43 @@ project); a source cannot be deleted while a citation uses it.
 - Services use explicit transactions (`async with session.begin():`); sessions never autocommit.
 - **Not tested here**: connecting to a real Supabase project (no credentials in the build
   environment). This is verified manually in Phase 2.
+
+## 7. Implemented tables
+
+- Phase 2: `profiles`, `user_settings`.
+- Phase 3 (migration `0003`): `documents` (owner, title, JSONB content, revision, `deleted_at`),
+  index on `(owner_id, deleted_at, updated_at)`, `unique (id, owner_id)` for future child tables.
+- Phase 4 (migration `0004`): `documents.text_content` (plain text of the content, written on every
+  save, back-filled for existing rows). Search uses `ILIKE`, which is fine at personal scale;
+  a trigram index can be added later if the collection grows large.
+- Phase 4 (migration `0005`): `folders` (owner, name; unique `(id, owner_id)` and
+  `(owner_id, name)`), `documents.folder_id` with composite foreign key
+  `(folder_id, owner_id) -> folders (id, owner_id) ON DELETE SET NULL (folder_id)`
+  (PostgreSQL 15+), index `(owner_id, folder_id)`.
+
+## document_versions (migration 0006)
+
+Saved copies of a document (title, JSONB content, plain text, reason, time). Owner-scoped like every
+table; composite FK `(document_id, owner_id)` with `ON DELETE CASCADE`; index on
+`(owner_id, document_id, created_at)`; latest 50 per document are kept. See ADR 0026.
+
+## files and jobs (migration 0007)
+
+`files`: metadata of uploaded originals (name for display, kind, size, sha256, server-made
+`storage_key`, status, error code, page count). Composite FK `(document_id, owner_id)` to
+`documents` with `ON DELETE SET NULL (document_id)`. `jobs`: the queue (see ADR 0029), composite FK
+`(file_id, owner_id)` to `files` with `ON DELETE CASCADE`, index on `(status, run_after)`.
+
+## images (migration 0008)
+
+Metadata of pictures used in documents: sniffed `content_type` (png, jpeg, webp, gif only), size,
+sha256 and the server-made `storage_key`. Owner-scoped (`owner_id` to `profiles`, `ON DELETE
+CASCADE`), unique `(id, owner_id)`, index on `(owner_id, created_at)`. Documents refer to a picture
+by id inside their JSON content; there is no foreign key from a document to an image, so deleting a
+document leaves its pictures (clean-up is future work). See ADR 0030.
+
+## files: picture kind and OCR state (migration 0009)
+
+`files.kind` also allows `image`, and `files.status` also allows `needs_ocr` ("waiting for the owner
+to ask for AI reading"; `error_code` then holds `NO_TEXT` or the last `OCR_*` failure). Job kind
+`ocr_file` is used for OCR. See ADR 0031.

@@ -14,7 +14,12 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
 # Import every module's models here so autogenerate can see them.
-import app.modules.identity.models  # noqa: F401
+import app.modules.documents.models
+import app.modules.files.models
+import app.modules.folders.models
+import app.modules.identity.models
+import app.modules.images.models
+import app.modules.jobs.models  # noqa: F401
 from app.core.config import get_settings
 from app.infrastructure.db.base import Base
 

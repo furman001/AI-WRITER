@@ -18,6 +18,10 @@ PLANNED_FEATURES: tuple[tuple[str, int], ...] = (
 )
 
 
+# Features that have shipped. Everything else in PLANNED_FEATURES is still planned.
+AVAILABLE_FEATURES = frozenset({"documents"})
+
+
 def build_overview(settings: Settings) -> WorkspaceOverview:
     return WorkspaceOverview(
         app_name=settings.app_name,
@@ -25,7 +29,7 @@ def build_overview(settings: Settings) -> WorkspaceOverview:
         environment=settings.environment,
         api_version=API_VERSION,
         features=[
-            FeatureStatus(key=key, available=False, planned_phase=phase)
+            FeatureStatus(key=key, available=key in AVAILABLE_FEATURES, planned_phase=phase)
             for key, phase in PLANNED_FEATURES
         ],
     )

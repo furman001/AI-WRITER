@@ -8,6 +8,7 @@ Transactions: sessions do not autocommit. Services open explicit transactions wi
 """
 
 import asyncio
+import json
 from collections.abc import AsyncIterator
 
 from sqlalchemy import text
@@ -24,6 +25,10 @@ from app.core.logging import get_logger
 logger = get_logger(__name__)
 
 
+def _dump_json(value: object) -> str:
+    return json.dumps(value, ensure_ascii=False)
+
+
 class Database:
     """Owns the async engine and session factory for one application instance."""
 
@@ -37,6 +42,9 @@ class Database:
             pool_pre_ping=True,
             echo=settings.db_echo,
             connect_args={"timeout": settings.db_connect_timeout},
+            # Store Urdu/Arabic text as real characters, not \\uXXXX escapes (smaller, and
+            # also works on databases whose encoding is not UTF-8).
+            json_serializer=_dump_json,
         )
         self.session_factory: async_sessionmaker[AsyncSession] = async_sessionmaker(
             self.engine, expire_on_commit=False

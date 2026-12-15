@@ -1,11 +1,13 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { PREFERENCES_APPLIED_KEY } from '@/app/useApplySavedPreferences'
 import { SignInError } from '@/lib/auth/types'
 import {
   fakeAuthClient,
   healthyApi,
   jsonResponse,
+  mePayload,
   mockApi,
   overviewPayload,
   renderApp,
@@ -147,5 +149,82 @@ describe('sign out and access control', () => {
     const meCall = calls.find(([input]) => String(input).endsWith('/api/v1/me'))
     const headers = meCall?.[1]?.headers as Record<string, string>
     expect(headers.Authorization).toBe('Bearer test-access-token')
+  })
+})
+
+describe('sign-in error messages', () => {
+  it.each([
+    ['EMAIL_NOT_CONFIRMED', 'This email address has not been confirmed yet.'],
+    ['RATE_LIMITED', 'Too many attempts.'],
+    ['NETWORK', 'Could not reach the sign-in service.'],
+  ] as const)('explains %s', async (code, message) => {
+    healthyApi()
+    await renderApp(
+      '/login',
+      fakeAuthClient(null, () => Promise.reject(new SignInError(code))),
+    )
+
+    await userEvent.type(await screen.findByLabelText('Email address'), 'a@b.co')
+    await userEvent.type(screen.getByLabelText('Password'), 'x')
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+  })
+})
+
+describe('saved preferences', () => {
+  const saved = (language: string, theme: string, customized: boolean) => ({
+    ...mePayload,
+    data: {
+      ...mePayload.data,
+      settings: { ui_language: language, theme, is_customized: customized },
+    },
+  })
+
+  it('adopts the saved language and theme on the first sign-in in this browser', async () => {
+    mockApi({
+      '/api/v1/workspace/overview': () => jsonResponse(overviewPayload),
+      '/api/v1/me': () => jsonResponse(saved('ur', 'dark', true)),
+    })
+    await renderApp()
+
+    await waitFor(() => expect(document.documentElement).toHaveAttribute('dir', 'rtl'))
+    expect(document.documentElement).toHaveClass('dark')
+    expect(window.localStorage.getItem(PREFERENCES_APPLIED_KEY)).toBe(mePayload.data.id)
+  })
+
+  it('does not override the browser again after the first time', async () => {
+    window.localStorage.setItem(PREFERENCES_APPLIED_KEY, mePayload.data.id)
+    mockApi({
+      '/api/v1/workspace/overview': () => jsonResponse(overviewPayload),
+      '/api/v1/me': () => jsonResponse(saved('ur', 'dark', true)),
+    })
+    await renderApp()
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute('dir', 'ltr')
+  })
+
+  it('keeps the browser choice when the account never saved preferences', async () => {
+    mockApi({
+      '/api/v1/workspace/overview': () => jsonResponse(overviewPayload),
+      '/api/v1/me': () => jsonResponse(saved('ur', 'dark', false)),
+    })
+    await renderApp()
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute('dir', 'ltr')
+  })
+
+  it('forgets the marker on sign-out so the next sign-in adopts the saved choice', async () => {
+    healthyApi()
+    await renderApp()
+    await screen.findByRole('heading', { level: 1, name: 'Dashboard' })
+    expect(window.localStorage.getItem(PREFERENCES_APPLIED_KEY)).not.toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+
+    await screen.findByRole('heading', { level: 1, name: 'Sign in' })
+    expect(window.localStorage.getItem(PREFERENCES_APPLIED_KEY)).toBeNull()
   })
 })

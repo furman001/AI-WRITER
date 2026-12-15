@@ -76,6 +76,23 @@ the database itself to Supabase:
 9. **Storage (Phase 7).** Buckets must be private; access goes through the backend with signed
    URLs of short lifetime.
 
+## 4a. AI writing (Phase 5): add your Gemini key
+
+1. Create an API key in Google AI Studio (aistudio.google.com, "Get API key").
+2. Open `backend\.env` in VS Code (it is not committed to Git) and add these lines, pasting your
+   key after the equals sign. Never paste the key into chat, the frontend or Git:
+
+   ```
+   AI_PROVIDER=gemini
+   GEMINI_API_KEY=paste-your-key-here
+   GEMINI_MODEL=gemini-3.5-flash-lite
+   ```
+
+   `GEMINI_MODEL` can be changed to any model your key can use (see Google AI Studio).
+3. Restart the backend. To try the screens without a key, use `AI_PROVIDER=demo`.
+4. Free-tier note: Google may use content sent on the free tier to improve its products. Avoid
+   sensitive documents there.
+
 ## 4. Troubleshooting
 
 Start with the table in README section 13. Additional checks:
@@ -93,6 +110,28 @@ Start with the table in README section 13. Additional checks:
 | Docker volume permission or corrupted data | `docker compose down -v` then `docker compose up -d db` (deletes local data). |
 | Line-ending diffs everywhere | Files are LF; keep `.gitattributes`. `git config core.autocrlf false` avoids conversions. |
 | Language does not persist | Browser blocks local storage (private mode / site data blocked). The app still works; the choice just resets on reload. |
+
+## 4b. File upload (Phase 7)
+
+Nothing to configure: uploaded originals are kept in `backend/storage` (a private folder that is
+never committed or served) and a background worker starts together with the API. After updating,
+run `uv sync` in `backend` (new packages: pypdf, python-docx) and `uv run alembic upgrade head`.
+Optional settings are in `backend/.env.example` (`STORAGE_DIR`, `MAX_UPLOAD_BYTES`, ...). Back up
+`backend/storage` together with the database: the originals live only there.
+
+### Reading scans and pictures with AI (OCR)
+
+After updating run `uv run alembic upgrade head` in `backend` (migration 0009) and restart the
+backend. It uses the Gemini key you already have in `backend/.env`; the model in `GEMINI_MODEL` must
+accept PDF and picture input. Upload a scanned PDF or a PNG/JPG/WebP file on the Files page and
+choose "Read text with AI": the file is then sent to Google. Optional: `MAX_OCR_PAGES` (20),
+`OCR_TIMEOUT_SECONDS` (120).
+
+### Pictures in documents
+
+After updating run `uv run alembic upgrade head` in `backend` (migration 0008) and `pnpm install` in
+`frontend` (new package `@tiptap/extension-image`). Optional: `MAX_IMAGE_BYTES` in `backend/.env`
+(default 5 MB). Back up `backend/storage` together with the database: pictures live only there.
 
 ## 5. Where things are documented
 

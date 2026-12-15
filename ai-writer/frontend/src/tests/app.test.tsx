@@ -104,8 +104,12 @@ describe('navigation', () => {
     await renderApp()
 
     const nav = screen.getAllByRole('navigation', { name: 'Main navigation' })[0]!
-    expect(within(nav).queryByRole('link', { name: /Documents/ })).not.toBeInTheDocument()
-    expect(within(nav).getAllByText('Soon').length).toBe(4)
+    expect(within(nav).getByRole('link', { name: /Documents/ })).toHaveAttribute(
+      'href',
+      '/documents',
+    )
+    expect(within(nav).getByRole('link', { name: /Files/ })).toHaveAttribute('href', '/files')
+    expect(within(nav).getAllByText('Soon').length).toBe(2)
   })
 
   it('opens and closes the mobile menu', async () => {

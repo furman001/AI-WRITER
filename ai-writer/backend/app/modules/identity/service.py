@@ -18,7 +18,12 @@ async def _load_me(session: AsyncSession, principal: Principal) -> MeOut:
         email=profile.email,
         display_name=profile.display_name,
         created_at=profile.created_at,
-        settings=SettingsOut.model_validate(settings),
+        settings=SettingsOut(
+            ui_language=settings.ui_language,
+            theme=settings.theme,
+            # Both timestamps are equal until the first UPDATE.
+            is_customized=settings.updated_at > settings.created_at,
+        ),
     )
 
 

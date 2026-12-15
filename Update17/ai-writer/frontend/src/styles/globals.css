@@ -1,0 +1,253 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-sidebar: var(--sidebar);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: 'Inter Variable', 'Noto Naskh Arabic', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.985 0.003 265);
+  --foreground: oklch(0.21 0.03 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.03 265);
+  --muted: oklch(0.96 0.008 265);
+  --muted-foreground: oklch(0.5 0.03 265);
+  --border: oklch(0.92 0.01 265);
+  --input: oklch(0.9 0.012 265);
+  --ring: oklch(0.55 0.2 277);
+  --primary: oklch(0.51 0.23 277);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.95 0.015 277);
+  --secondary-foreground: oklch(0.3 0.08 277);
+  --accent: oklch(0.95 0.02 277);
+  --accent-foreground: oklch(0.3 0.1 277);
+  --destructive: oklch(0.55 0.22 27);
+  --success: oklch(0.55 0.15 150);
+  --warning: oklch(0.6 0.15 75);
+  --sidebar: oklch(0.975 0.006 265);
+}
+
+.dark {
+  --background: oklch(0.16 0.025 265);
+  --foreground: oklch(0.96 0.005 265);
+  --card: oklch(0.2 0.028 265);
+  --card-foreground: oklch(0.96 0.005 265);
+  --muted: oklch(0.25 0.03 265);
+  --muted-foreground: oklch(0.72 0.02 265);
+  --border: oklch(0.3 0.03 265);
+  --input: oklch(0.33 0.03 265);
+  --ring: oklch(0.65 0.2 277);
+  --primary: oklch(0.62 0.22 277);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.28 0.04 277);
+  --secondary-foreground: oklch(0.92 0.03 277);
+  --accent: oklch(0.3 0.05 277);
+  --accent-foreground: oklch(0.95 0.02 277);
+  --destructive: oklch(0.65 0.2 25);
+  --success: oklch(0.7 0.15 150);
+  --warning: oklch(0.78 0.15 80);
+  --sidebar: oklch(0.18 0.027 265);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Urdu is set in a Naskh face with slightly more generous line spacing. */
+  html[lang='ur'] body {
+    font-family: 'Noto Naskh Arabic', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.75;
+  }
+}
+
+/* Rich-text editor content (Tiptap). Logical properties keep lists and quotes right in RTL. */
+.ProseMirror {
+  text-align: start;
+}
+.ProseMirror > * + * {
+  margin-top: 0.75rem;
+}
+.ProseMirror h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.ProseMirror h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.ProseMirror h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.ProseMirror ul {
+  list-style: disc;
+  padding-inline-start: 1.5rem;
+}
+.ProseMirror ol {
+  list-style: decimal;
+  padding-inline-start: 1.5rem;
+}
+.ProseMirror blockquote {
+  border-inline-start: 3px solid var(--border);
+  padding-inline-start: 1rem;
+  color: var(--muted-foreground);
+}
+.ProseMirror code {
+  border-radius: 0.25rem;
+  background: var(--muted);
+  padding: 0.1rem 0.3rem;
+  font-size: 0.9em;
+}
+
+/* Word-style content: tables, checklists, marks, find highlights, printing. */
+.ProseMirror table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.ProseMirror th,
+.ProseMirror td {
+  position: relative;
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.6rem;
+  vertical-align: top;
+  text-align: start;
+}
+.ProseMirror th {
+  background: var(--muted);
+  font-weight: 600;
+}
+.ProseMirror .selectedCell {
+  background: color-mix(in srgb, var(--ring) 20%, transparent);
+}
+.ProseMirror ul[data-type='taskList'] {
+  list-style: none;
+  padding-inline-start: 0.25rem;
+}
+.ProseMirror ul[data-type='taskList'] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.ProseMirror ul[data-type='taskList'] li > label {
+  margin-top: 0.2rem;
+}
+.ProseMirror ul[data-type='taskList'] li[data-checked='true'] > div {
+  text-decoration: line-through;
+  color: var(--muted-foreground);
+}
+.ProseMirror mark {
+  background: #fde68a;
+  color: #1c1917;
+  border-radius: 0.15rem;
+}
+.ProseMirror a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.ProseMirror hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin-block: 1rem;
+}
+.ProseMirror pre {
+  border-radius: 0.375rem;
+  background: var(--muted);
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  direction: ltr;
+  text-align: left;
+}
+.ProseMirror pre code {
+  background: none;
+  padding: 0;
+}
+.find-match {
+  background: #fde68a;
+  color: #1c1917;
+  border-radius: 0.15rem;
+}
+.find-match-current {
+  background: #fb923c;
+  outline: 2px solid #ea580c;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    background: white;
+    color: black;
+  }
+  .find-match,
+  .find-match-current {
+    background: none;
+    outline: none;
+  }
+}
+
+/* Pictures in documents: never wider than the page, keyboard/selection outline, printable. */
+.ProseMirror img.editor-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  min-height: 2rem;
+  min-width: 2rem;
+  margin-block: 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--color-muted);
+}
+.ProseMirror img.editor-image.ProseMirror-selectednode {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+.ProseMirror img.editor-image[data-failed='true'] {
+  min-height: 4rem;
+  outline: 1px dashed var(--color-destructive);
+}
+@media print {
+  .ProseMirror img.editor-image {
+    break-inside: avoid;
+  }
+}

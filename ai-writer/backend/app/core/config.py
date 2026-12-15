@@ -67,6 +67,34 @@ class Settings(BaseSettings):
     # Only these e-mail addresses may use the app (decision D12). Empty = nobody (fail closed).
     allowed_emails: Annotated[list[str], NoDecode] = []
 
+    # How many seconds a token's issue/expiry times may differ from this computer's clock.
+    # Small values only: a PC clock that is minutes wrong should be fixed, not tolerated.
+    auth_clock_skew_seconds: int = Field(default=30, ge=0, le=600)
+
+    # AI writing (Phase 5). The provider is chosen here, never in the browser (decision D3).
+    # "gemini" needs GEMINI_API_KEY; "demo" returns canned text so the screens can be tried
+    # without any key or network.
+    ai_provider: Literal["gemini", "demo"] = "gemini"
+    gemini_api_key: SecretStr | None = None
+    # Free to change in backend/.env without touching code.
+    gemini_model: str = "gemini-3.5-flash-lite"
+    ai_timeout_seconds: float = Field(default=60.0, gt=0, le=300)
+    ai_max_input_chars: int = Field(default=20_000, ge=100, le=200_000)
+    ai_requests_per_minute: int = Field(default=10, ge=1, le=600)
+
+    # File upload and processing (Phase 7). Originals are kept in a private local folder for now
+    # (a StorageAdapter lets Supabase Storage replace it later). The folder is never web-served.
+    storage_dir: str = "storage"
+    max_upload_bytes: int = Field(default=10 * 1024 * 1024, ge=1024, le=100 * 1024 * 1024)
+    max_image_bytes: int = Field(default=5 * 1024 * 1024, ge=1024, le=50 * 1024 * 1024)
+    max_ocr_pages: int = Field(default=20, ge=1, le=100)
+    ocr_timeout_seconds: float = Field(default=120.0, gt=0, le=600)
+    max_pdf_pages: int = Field(default=100, ge=1, le=2000)
+    extract_timeout_seconds: float = Field(default=20.0, gt=0, le=300)
+    # The job worker runs inside the API process by default; `python -m app.worker` runs it alone.
+    job_worker_enabled: bool = True
+    job_poll_seconds: float = Field(default=2.0, gt=0, le=60)
+
     database_url: SecretStr
     db_pool_size: int = Field(default=5, ge=1, le=50)
     db_max_overflow: int = Field(default=10, ge=0, le=100)
@@ -101,6 +129,11 @@ class Settings(BaseSettings):
     @classmethod
     def _normalize_allowed_emails(cls, value: list[str]) -> list[str]:
         return sorted({email.strip().lower() for email in value if email.strip()})
+
+    @field_validator("gemini_api_key", mode="before")
+    @classmethod
+    def _empty_gemini_key_is_unset(cls, value: Any) -> Any:
+        return None if isinstance(value, str) and not value.strip() else value
 
     @field_validator("supabase_url", mode="before")
     @classmethod

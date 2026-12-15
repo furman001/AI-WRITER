@@ -34,7 +34,7 @@ async def _read_current_revision() -> str | None:
 def test_migration_history_has_a_single_head() -> None:
     script = ScriptDirectory.from_config(_alembic_config())
 
-    assert script.get_heads() == ["0002"]
+    assert script.get_heads() == ["0009"]
 
 
 @pytest.mark.db
@@ -44,7 +44,7 @@ def test_upgrade_and_downgrade_round_trip() -> None:
     config = _alembic_config()
 
     command.upgrade(config, "head")
-    assert asyncio.run(_read_current_revision()) == "0002"
+    assert asyncio.run(_read_current_revision()) == "0009"
 
     command.downgrade(config, "base")
     assert asyncio.run(_read_current_revision()) is None

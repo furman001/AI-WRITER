@@ -10,9 +10,9 @@ export interface NavItem {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'dashboard', icon: LayoutDashboard, to: '/' },
-  { key: 'documents', icon: FileText },
+  { key: 'documents', icon: FileText, to: '/documents' },
   { key: 'writing', icon: PenLine },
   { key: 'research', icon: Search },
-  { key: 'files', icon: FolderOpen },
+  { key: 'files', icon: FolderOpen, to: '/files' },
   { key: 'settings', icon: Settings, to: '/settings' },
 ]

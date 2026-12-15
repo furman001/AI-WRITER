@@ -86,7 +86,7 @@ async def test_first_request_creates_profile_with_default_settings(
     data = response.json()["data"]
     assert data["id"] == str(USER_A_ID)
     assert data["email"] == USER_A_EMAIL
-    assert data["settings"] == {"ui_language": "en", "theme": "system"}
+    assert data["settings"] == {"ui_language": "en", "theme": "system", "is_customized": False}
 
 
 @pytest.mark.db
@@ -101,7 +101,11 @@ async def test_settings_can_be_updated_partially(auth_client: httpx.AsyncClient)
     me = await auth_client.get("/api/v1/me", headers=headers)
 
     assert first.status_code == second.status_code == 200
-    assert me.json()["data"]["settings"] == {"ui_language": "ur", "theme": "dark"}
+    assert me.json()["data"]["settings"] == {
+        "ui_language": "ur",
+        "theme": "dark",
+        "is_customized": True,
+    }
 
 
 @pytest.mark.db

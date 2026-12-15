@@ -16,6 +16,9 @@ from jwt import PyJWKClient, PyJWKClientConnectionError
 
 from app.core.config import Settings
 from app.core.errors import AuthenticationError, ServiceUnavailableError
+from app.core.logging import get_logger
+
+logger = get_logger(__name__)
 
 ALLOWED_ALGORITHMS = ["ES256", "RS256"]
 JWKS_CACHE_SECONDS = 600
@@ -60,8 +63,12 @@ class SupabaseTokenVerifier:
                 options={"require": ["exp", "sub", "aud", "iss"]},
             )
         except PyJWKClientConnectionError as exc:
+            logger.warning("token_keys_unreachable", detail=str(exc))
             raise ServiceUnavailableError("Authentication service is unreachable.") from exc
         except jwt.PyJWTError as exc:
+            # Only the library's reason is logged (for example "Signature has expired"); the
+            # token itself is never written to the logs.
+            logger.warning("token_rejected", reason=type(exc).__name__, detail=str(exc))
             raise AuthenticationError("The access token is invalid or expired.") from exc
 
         if claims.get("is_anonymous") is True or claims.get("role") != "authenticated":

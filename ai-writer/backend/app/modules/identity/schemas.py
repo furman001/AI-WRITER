@@ -13,6 +13,9 @@ class SettingsOut(BaseModel):
 
     ui_language: UiLanguage
     theme: Theme
+    # False until the user has saved a preference at least once, so a brand-new account's
+    # defaults never override the choice the user already made in their browser.
+    is_customized: bool = False
 
 
 class SettingsUpdate(BaseModel):

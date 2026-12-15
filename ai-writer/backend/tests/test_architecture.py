@@ -13,7 +13,9 @@ ALLOWED: dict[str, set[str]] = {
     "infrastructure": {"core"},
     "modules": {"core", "infrastructure"},
     "api": {"core", "infrastructure", "modules"},
-    "main": {"api", "core", "infrastructure", "modules"},
+    # The worker composes several modules for one job, like api does for one request.
+    "worker": {"core", "infrastructure", "modules"},
+    "main": {"api", "core", "infrastructure", "modules", "worker"},
 }
 
 
