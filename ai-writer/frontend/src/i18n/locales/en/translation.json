@@ -345,7 +345,11 @@
     "label": "Download",
     "txt": "Download as text (.txt)",
     "md": "Download as Markdown (.md)",
-    "untitled": "Untitled"
+    "untitled": "Untitled",
+    "docx": "Download as Word (.docx)",
+    "pdf": "Save as PDF (opens the print dialog: choose “Save as PDF”)",
+    "preparing": "Preparing…",
+    "failed": "The Word file could not be created. Please try again."
   },
   "files": {
     "title": "Files",

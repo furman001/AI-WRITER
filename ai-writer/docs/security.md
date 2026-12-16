@@ -266,3 +266,11 @@ the server accepts the request only for the owner's own file in the `needs_ocr` 
 another user, 409 otherwise) and rate-limits it. The API key stays in `backend/.env`. The model is
 told to treat the file as data; its answer is stored as plain text in a new document. Logs never
 contain file names, text or the file. Tests: `tests/test_ocr.py` and the isolation test list.
+
+## Word and PDF export
+
+Exports are produced in the browser from the open document; nothing extra is sent to the server.
+Links in a Word file are limited to `http`, `https` and `mailto`; other addresses (for example
+`javascript:`) are written as plain text. Pictures are fetched through the same authenticated,
+owner-only image route as the editor. Exported files are ordinary downloads: they leave the app's
+protection once saved.

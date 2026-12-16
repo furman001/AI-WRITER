@@ -35,5 +35,6 @@ Format: Context, Decision, Consequences. Status values: Accepted, Proposed, Supe
 | [0029](0029-phase-7-postgresql-job-queue-and-worker.md) | Phase 7 PostgreSQL job queue and worker | Accepted |
 | [0030](0030-phase-7-images-in-documents.md) | Phase 7 images in documents | Accepted |
 | [0031](0031-phase-7-ocr-with-gemini.md) | Phase 7 OCR with the AI provider (D13) | Accepted |
+| [0032](0032-phase-8-word-and-pdf-export.md) | Word and PDF export | Accepted |
 
 Open decisions (not yet ADRs): D3 AI provider, D5 hosting, D6 search provider, D16 enforceable RLS, D17 RTL document editing/export, D18 Supabase connection mode. See ../development-roadmap.md.

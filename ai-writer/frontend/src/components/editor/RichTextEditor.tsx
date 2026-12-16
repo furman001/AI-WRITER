@@ -62,7 +62,7 @@ export function RichTextEditor({
         'aria-label': ariaLabel,
         dir: 'auto',
         class:
-          'min-h-40 rounded-md border border-input bg-card p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring print:min-h-0 print:border-0 print:p-0',
+          'min-h-40 rounded-md border border-input bg-card p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring print:min-h-0 print:border-0 print:p-0 print:shadow-none print:ring-0 print:outline-none',
       },
     },
     onUpdate: ({ editor: current }) => onChange?.(current.getJSON()),

@@ -205,7 +205,16 @@
   outline: 2px solid #ea580c;
 }
 
+@page {
+  size: A4;
+  margin: 18mm;
+}
+
 @media print {
+  html,
+  body {
+    background: white;
+  }
   body * {
     visibility: hidden;
   }
@@ -224,6 +233,40 @@
   .find-match-current {
     background: none;
     outline: none;
+  }
+  /* Keep colours (highlight, table header, code) and avoid awkward page breaks. */
+  .print-area {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+  .print-area .ProseMirror {
+    outline: none !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    caret-color: transparent;
+  }
+  .print-area h1,
+  .print-area h2,
+  .print-area h3,
+  .print-area h4 {
+    break-after: avoid;
+  }
+  .print-area tr,
+  .print-area pre,
+  .print-area blockquote,
+  .print-area img {
+    break-inside: avoid;
+  }
+  .print-area a {
+    color: inherit;
+    text-decoration: underline;
+  }
+  .print-area .ProseMirror pre {
+    white-space: pre-wrap;
+    overflow: visible;
   }
 }
 

@@ -16,6 +16,11 @@ export function downloadTextFile(fileName: string, text: string, mimeType: strin
   const blob = new Blob([bom ? BYTE_ORDER_MARK + text : text], {
     type: `${mimeType};charset=utf-8`,
   })
+  downloadBlob(fileName, blob)
+}
+
+/** Starts a browser download of a file made in the browser. Nothing is sent anywhere. */
+export function downloadBlob(fileName: string, blob: Blob) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url

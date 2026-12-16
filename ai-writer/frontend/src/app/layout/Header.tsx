@@ -14,7 +14,7 @@ export function Header({ onOpenMenu, menuOpen }: HeaderProps) {
   const { session, signOut } = useAuth()
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur md:px-8">
+    <header className="sticky top-0 z-30 flex h-16 print:hidden items-center gap-3 border-b bg-background/90 px-4 backdrop-blur md:px-8">
       <Button
         variant="ghost"
         size="icon"

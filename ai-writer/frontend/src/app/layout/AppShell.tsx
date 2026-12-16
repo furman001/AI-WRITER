@@ -35,7 +35,7 @@ export function AppShell() {
 
       <aside
         data-testid="desktop-sidebar"
-        className="sticky top-0 hidden h-dvh w-64 shrink-0 border-e bg-sidebar lg:block"
+        className="sticky top-0 hidden h-dvh w-64 shrink-0 border-e bg-sidebar lg:block print:hidden"
       >
         <Sidebar />
       </aside>

@@ -181,3 +181,29 @@ test('a picture waits for the owner, then is read with AI after confirmation', a
   await expect(list.getByText('Ready')).toBeVisible()
   await expect(list.getByRole('link', { name: 'Open document' })).toBeVisible()
 })
+
+test('download a Word file and open the PDF print dialog', async ({ page }) => {
+  await page.getByRole('link', { name: 'Documents' }).first().click()
+  await page.getByRole('button', { name: 'New document' }).click()
+  await page.getByRole('textbox', { name: 'Document title' }).fill('Export me')
+  await page.getByRole('textbox', { name: 'Document editor' }).click()
+  await page.keyboard.type('Hello Word. یہ اردو ہے')
+
+  const downloading = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download as Word (.docx)' }).click()
+  const download = await downloading
+  expect(download.suggestedFilename()).toBe('Export me.docx')
+  const path = await download.path()
+  const { readFileSync } = await import('node:fs')
+  const bytes = readFileSync(path)
+  expect(bytes.subarray(0, 2).toString()).toBe('PK') // a zip package, as .docx is
+
+  await page.evaluate(() => {
+    ;(window as unknown as { printed: string[] }).printed = []
+    window.print = () => (window as unknown as { printed: string[] }).printed.push(document.title)
+  })
+  await page.getByRole('button', { name: /Save as PDF/ }).click()
+  expect(await page.evaluate(() => (window as unknown as { printed: string[] }).printed)).toEqual([
+    'Export me',
+  ])
+})

@@ -8,7 +8,7 @@ say so and ask before proceeding.
 
 AI Writer: a personal AI writing and document-management app, SaaS-ready later. The owner works
 on Windows with VS Code and PowerShell and receives work as complete files (ZIP or patches).
-Current state: **Phases 1 (foundation), 2 (profiles, Supabase sign-in, allow-list) and 3 (documents + basic editor with autosave, trash) complete**; 4 (search, sort, duplicate, flat folders) complete; 5 (AI writing v1, Gemini) complete; Phase 6 (toolbar, counts, text direction, Word-style formatting, find/replace, version history) and TXT/Markdown export done; Phase 7 part 1 (file upload, job queue, TXT/MD/DOCX/PDF extraction), part 2 (images in the editor, ADR 0030) and part 3 (OCR with Gemini, ADR 0031) done (see `docs/development-roadmap.md`).
+Current state: **Phases 1 (foundation), 2 (profiles, Supabase sign-in, allow-list) and 3 (documents + basic editor with autosave, trash) complete**; 4 (search, sort, duplicate, flat folders) complete; 5 (AI writing v1, Gemini) complete; Phase 6 (toolbar, counts, text direction, Word-style formatting, find/replace, version history) and TXT/Markdown export done; Phase 7 part 1 (file upload, job queue, TXT/MD/DOCX/PDF extraction), part 2 (images in the editor, ADR 0030) and part 3 (OCR with Gemini, ADR 0031) done; Word and PDF export done (ADR 0032) (see `docs/development-roadmap.md`).
 
 ## 2. Working agreement
 
