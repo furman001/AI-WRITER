@@ -259,6 +259,25 @@ anyone else; test `test_user_b_cannot_read_user_a_images`). Responses carry `nos
 the editor ignores pictures with an outside address, so a document cannot make the browser contact
 another site. Images are not re-encoded: metadata inside a photo (for example location) is kept.
 
+### Clean-up of unused pictures
+
+A worker sweep (ADR 0033) deletes pictures older than a grace period that no document, trash entry
+or saved version of the same owner refers to. It has no route, so it cannot be triggered from the
+browser. Every read is scoped by owner, so one user's documents never keep another user's pictures
+alive (test `test_owners_never_protect_each_others_pictures`). Default mode is `dry_run` (logs counts
+only). Logs never contain picture ids, names or text.
+
+## Web research (Phase 8 Part 1)
+
+The Research panel sends the search text to Brave and, only after the owner confirms, the question
+and the titles, links and snippets of the selected results to Google Gemini; documents are never
+sent. `BRAVE_API_KEY` stays in `backend/.env`. The server never opens result pages (no outgoing
+requests to addresses taken from results). Result text is cleaned (tags removed, only `http`/`https`
+links, capped lengths), handed to the AI as data with an instruction to ignore commands inside it,
+and any citation number that does not match a selected result is removed from the answer. Both
+routes need sign-in and have per-user rate limits; logs hold counts and status codes only, never the
+query, snippets or answer. See ADR 0034.
+
 ## OCR (Phase 7 Part 3)
 
 A file is sent to the AI provider (Google Gemini) only after the owner confirms in the Files page;

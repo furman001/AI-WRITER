@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  answerFromSources,
   createDocument,
   createFolder,
   createVersion,
@@ -23,6 +24,7 @@ import {
   transformText,
   restoreDocument,
   saveDocument,
+  searchWeb,
   trashDocument,
   updateMySettings,
   uploadFile,
@@ -163,6 +165,21 @@ export const useAiTransform = () =>
   useMutation({
     mutationFn: ({ action, text }: { action: AiAction; text: string }) =>
       transformText(action, text),
+  })
+
+/** Web search for the Research panel. Run only on request; nothing is cached or saved. */
+export const useWebSearch = () => useMutation({ mutationFn: searchWeb })
+
+/** Drafts an answer from the results the owner selected. Nothing is saved. */
+export const useResearchAnswer = () =>
+  useMutation({
+    mutationFn: ({
+      question,
+      sources,
+    }: {
+      question: string
+      sources: { title: string; url: string; snippet: string }[]
+    }) => answerFromSources(question, sources),
   })
 
 export const versionKeys = {

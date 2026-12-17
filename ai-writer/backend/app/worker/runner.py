@@ -1,5 +1,6 @@
 import asyncio
 import contextlib
+import time
 
 from app.core.config import Settings
 from app.core.logging import get_logger
@@ -14,6 +15,7 @@ from app.modules.documents import service as documents_service
 from app.modules.files import repository as files_repository
 from app.modules.jobs import repository as jobs_repository
 from app.modules.jobs.models import JOB_KIND_EXTRACT_FILE, JOB_KIND_OCR_FILE
+from app.worker.cleanup import cleanup_unused_images
 from app.worker.ocr import OCR_PROMPT, OCR_SYSTEM, blocks_from_text
 
 logger = get_logger(__name__)
@@ -192,8 +194,16 @@ async def run_forever(
 ) -> None:
     """Poll the queue until ``stop`` is set. Never raises: a broken database just waits."""
     logger.info("worker_started")
+    interval = settings.image_cleanup_interval_hours * 3600
+    next_cleanup = 0.0  # the first sweep runs soon after start, then once per interval
     while not stop.is_set():
         worked = False
+        if settings.image_cleanup_mode != "off" and time.monotonic() >= next_cleanup:
+            next_cleanup = time.monotonic() + interval
+            try:
+                await cleanup_unused_images(database, storage, settings)
+            except Exception as exc:
+                logger.error("image_cleanup_error", error_type=type(exc).__name__)
         try:
             worked = await process_next_job(database, storage, settings, ai_provider)
         except Exception as exc:

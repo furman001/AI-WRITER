@@ -36,5 +36,7 @@ Format: Context, Decision, Consequences. Status values: Accepted, Proposed, Supe
 | [0030](0030-phase-7-images-in-documents.md) | Phase 7 images in documents | Accepted |
 | [0031](0031-phase-7-ocr-with-gemini.md) | Phase 7 OCR with the AI provider (D13) | Accepted |
 | [0032](0032-phase-8-word-and-pdf-export.md) | Word and PDF export | Accepted |
+| [0033](0033-phase-8-unused-image-cleanup.md) | Clean-up of unused pictures | Accepted |
+| [0034](0034-phase-8-web-research-with-brave.md) | Web research with Brave Search (D6) | Accepted |
 
 Open decisions (not yet ADRs): D3 AI provider, D5 hosting, D6 search provider, D16 enforceable RLS, D17 RTL document editing/export, D18 Supabase connection mode. See ../development-roadmap.md.

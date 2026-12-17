@@ -133,6 +133,25 @@ After updating run `uv run alembic upgrade head` in `backend` (migration 0008) a
 `frontend` (new package `@tiptap/extension-image`). Optional: `MAX_IMAGE_BYTES` in `backend/.env`
 (default 5 MB). Back up `backend/storage` together with the database: pictures live only there.
 
+### Unused-picture clean-up
+
+`IMAGE_CLEANUP_MODE` in `backend/.env`: `dry_run` (default, only logs how many pictures are unused),
+`on` (deletes them) or `off`. Optional `IMAGE_CLEANUP_GRACE_HOURS` (24) and
+`IMAGE_CLEANUP_INTERVAL_HOURS` (24). Look for the log line `image_cleanup_done` after starting the
+backend; when the `unused` count matches what you expect, set `IMAGE_CLEANUP_MODE=on`. Pictures
+used by any document, the trash or any saved version are always kept.
+
+### Web research (Brave Search)
+
+1. Create a Brave Search API key in the Brave Search API dashboard (the free monthly credit is
+   shown there; check the plan and spending limit yourself).
+2. Put it in `backend/.env` as `BRAVE_API_KEY=...` (never in chat, never in the frontend, never in
+   Git) and restart the backend. Without a key the panel answers "not ready"; with
+   `SEARCH_PROVIDER=demo` it shows canned results so you can try the screens.
+3. In a document press **Research**, search, then **Open**, **Insert link**, **Add to sources**, or
+   select results and **Answer with sources** (this sends the question and the selected snippets to
+   Google Gemini after you confirm).
+
 ## 5. Where things are documented
 
 - `docs/architecture.md` — structure and request flow.

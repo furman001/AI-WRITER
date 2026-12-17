@@ -95,6 +95,18 @@ export type AiAction = z.infer<typeof aiActionSchema>
 
 export const aiResultSchema = z.object({ action: aiActionSchema, suggestion: z.string() })
 
+export const searchOutputSchema = z.object({
+  query: z.string(),
+  results: z.array(
+    z.object({ title: z.string(), url: z.string(), snippet: z.string(), site: z.string() }),
+  ),
+})
+export type SearchOutput = z.infer<typeof searchOutputSchema>
+export type SearchResult = SearchOutput['results'][number]
+
+export const answerResultSchema = z.object({ answer: z.string(), used: z.array(z.number().int()) })
+export type AnswerResult = z.infer<typeof answerResultSchema>
+
 export const versionReasonSchema = z.enum(['auto', 'manual', 'ai_accepted', 'before_restore'])
 export type VersionReason = z.infer<typeof versionReasonSchema>
 

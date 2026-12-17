@@ -21,6 +21,7 @@ from app.infrastructure.ai import AiProvider, GeminiProvider, build_ai_provider
 from app.infrastructure.auth import TokenVerifier, build_token_verifier
 from app.infrastructure.db import Database
 from app.infrastructure.rate_limit import RateLimiter
+from app.infrastructure.search import BraveProvider, SearchProvider, build_search_provider
 from app.infrastructure.storage import StorageAdapter, build_storage
 from app.worker import run_forever
 
@@ -32,6 +33,7 @@ def create_app(
     *,
     token_verifier: TokenVerifier | None = None,
     ai_provider: AiProvider | None = None,
+    search_provider: SearchProvider | None = None,
     storage: StorageAdapter | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
@@ -66,6 +68,8 @@ def create_app(
         await database.dispose()
         if isinstance(app.state.ai_provider, GeminiProvider):
             await app.state.ai_provider.aclose()
+        if isinstance(app.state.search_provider, BraveProvider):
+            await app.state.search_provider.aclose()
         logger.info("application_stopped")
 
     docs_enabled = not settings.is_production
@@ -83,8 +87,10 @@ def create_app(
     app.state.token_verifier = token_verifier or build_token_verifier(settings)
     # Tests inject a fake provider; otherwise it is built from AI_PROVIDER / GEMINI_API_KEY.
     app.state.ai_provider = ai_provider or build_ai_provider(settings)
+    app.state.search_provider = search_provider or build_search_provider(settings)
     app.state.storage = storage or build_storage(settings)
     app.state.ai_rate_limiter = RateLimiter(settings.ai_requests_per_minute)
+    app.state.search_rate_limiter = RateLimiter(settings.search_requests_per_minute)
 
     register_exception_handlers(app)
 

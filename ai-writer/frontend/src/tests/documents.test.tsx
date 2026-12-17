@@ -65,6 +65,7 @@ function fakeBackend(
     rejectSaves?: string
     folders?: { id: string; name: string }[]
     ai?: { suggestion?: string; failWith?: string }
+    research?: { answer?: string; used?: number[]; failSearchWith?: string }
     versions?: FakeVersion[]
   } = {},
 ) {
@@ -106,6 +107,38 @@ function fakeBackend(
       if (options.ai?.failWith) return Promise.resolve(failure(429, options.ai.failWith))
       return Promise.resolve(
         ok({ action: body?.action, suggestion: options.ai?.suggestion ?? 'Better text.' }),
+      )
+    }
+    if (path === '/research/search' && method === 'POST') {
+      if (options.research?.failSearchWith) {
+        return Promise.resolve(failure(502, options.research.failSearchWith))
+      }
+      return Promise.resolve(
+        ok({
+          query: String(body?.query ?? ''),
+          results: [
+            {
+              title: 'Solar basics',
+              url: 'https://one.example/solar',
+              snippet: 'Panels turn light into power.',
+              site: 'one.example',
+            },
+            {
+              title: 'Wind basics',
+              url: 'https://two.example/wind',
+              snippet: 'Turbines turn wind into power.',
+              site: 'two.example',
+            },
+          ],
+        }),
+      )
+    }
+    if (path === '/research/answer' && method === 'POST') {
+      return Promise.resolve(
+        ok({
+          answer: options.research?.answer ?? 'Solar is good [1]. Wind too [2].',
+          used: options.research?.used ?? [1, 2],
+        }),
       )
     }
     if (path === '/folders' && method === 'GET') {
@@ -835,5 +868,181 @@ describe('AI assistant', () => {
     await editorBox()
 
     expect(screen.getByRole('button', { name: 'Improve' })).toBeDisabled()
+  })
+})
+
+describe('Research panel', () => {
+  const withText = (text: string) =>
+    makeDoc({
+      content: {
+        type: 'doc',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+      },
+    })
+  const editorBox = () => screen.findByRole('textbox', { name: 'Document editor' })
+
+  async function openAndSearch() {
+    await userEvent.click(await screen.findByRole('button', { name: 'Research' }))
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search the web' }), 'clean energy')
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+    await screen.findByText('Solar basics')
+  }
+
+  it('is closed at first and searches only when asked', async () => {
+    const { calls } = fakeBackend([withText('Hello')])
+    await renderApp('/documents/doc-1')
+    await editorBox()
+
+    expect(screen.queryByRole('searchbox', { name: 'Search the web' })).toBeNull()
+    await openAndSearch()
+
+    expect(calls.filter((c) => c.path.endsWith('/research/search'))).toHaveLength(1)
+    expect(calls.find((c) => c.path.endsWith('/research/search'))?.body).toEqual({
+      query: 'clean energy',
+    })
+    expect(screen.getByText('Panels turn light into power.')).toBeInTheDocument()
+  })
+
+  it('opens results safely in a new tab', async () => {
+    fakeBackend([withText('Hello')])
+    await renderApp('/documents/doc-1')
+    await editorBox()
+    await openAndSearch()
+
+    const link = screen.getByRole('link', { name: 'Open: Solar basics' })
+    expect(link).toHaveAttribute('href', 'https://one.example/solar')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link.getAttribute('rel')).toContain('noopener')
+  })
+
+  it('adds sources to one numbered list and does not add the same page twice', async () => {
+    fakeBackend([withText('Hello')])
+    await renderApp('/documents/doc-1')
+    const editor = await editorBox()
+    await openAndSearch()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add to sources: Solar basics' }))
+    expect(await screen.findByText('Added as source 1.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Add to sources: Wind basics' }))
+    expect(await screen.findByText('Added as source 2.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Add to sources: Solar basics' }))
+    expect(await screen.findByText('This page is already source 1.')).toBeInTheDocument()
+
+    expect(within(editor).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(editor).getByRole('heading', { name: 'Sources' })).toBeInTheDocument()
+    expect(within(editor).getByRole('link', { name: 'Solar basics' })).toHaveAttribute(
+      'href',
+      'https://one.example/solar',
+    )
+  })
+
+  it('inserts a link at the cursor', async () => {
+    fakeBackend([withText('Hello')])
+    await renderApp('/documents/doc-1')
+    const editor = await editorBox()
+    await openAndSearch()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Insert link: Wind basics' }))
+
+    await waitFor(() =>
+      expect(within(editor).getByRole('link', { name: 'Wind basics' })).toHaveAttribute(
+        'href',
+        'https://two.example/wind',
+      ),
+    )
+  })
+
+  it('asks for consent before anything is sent to the AI, and sends only the selected results', async () => {
+    const { calls } = fakeBackend([withText('Hello')])
+    await renderApp('/documents/doc-1')
+    await editorBox()
+    await openAndSearch()
+
+    expect(screen.getByRole('button', { name: 'Answer with sources' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('checkbox', { name: /Wind basics/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Answer with sources' }))
+
+    expect(screen.getByText(/will be sent to Google Gemini/)).toBeInTheDocument()
+    expect(calls.some((c) => c.path.endsWith('/research/answer'))).toBe(false)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send and answer' }))
+    expect(await screen.findByTestId('research-answer')).toBeInTheDocument()
+    expect(calls.find((c) => c.path.endsWith('/research/answer'))?.body).toEqual({
+      question: 'clean energy',
+      sources: [
+        {
+          title: 'Wind basics',
+          url: 'https://two.example/wind',
+          snippet: 'Turbines turn wind into power.',
+        },
+      ],
+    })
+  })
+
+  it('cancelling the consent step sends nothing', async () => {
+    const { calls } = fakeBackend([withText('Hello')])
+    await renderApp('/documents/doc-1')
+    await editorBox()
+    await openAndSearch()
+    await userEvent.click(screen.getByRole('checkbox', { name: /Solar basics/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Answer with sources' }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(screen.queryByText(/will be sent to Google Gemini/)).toBeNull()
+    expect(calls.some((c) => c.path.endsWith('/research/answer'))).toBe(false)
+  })
+
+  it('inserts the answer with citations renumbered to the sources list', async () => {
+    fakeBackend([withText('My notes')], {
+      research: { answer: 'Wind is clean [2].', used: [2] },
+    })
+    await renderApp('/documents/doc-1')
+    const editor = await editorBox()
+    await openAndSearch()
+    // an earlier source already takes number 1
+    await userEvent.click(screen.getByRole('button', { name: 'Add to sources: Solar basics' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: /Solar basics/ }))
+    await userEvent.click(screen.getByRole('checkbox', { name: /Wind basics/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Answer with sources' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Send and answer' }))
+    await screen.findByTestId('research-answer')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Insert answer and sources' }))
+
+    await waitFor(() => expect(editor).toHaveTextContent('Wind is clean [2].'))
+    expect(within(editor).getAllByRole('listitem')).toHaveLength(2)
+    expect(screen.queryByTestId('research-answer')).toBeNull()
+    // the answer comes before the sources heading
+    const text = editor.textContent ?? ''
+    expect(text.indexOf('Wind is clean')).toBeLessThan(text.indexOf('Sources'))
+  })
+
+  it('discarding a draft answer leaves the document alone', async () => {
+    fakeBackend([withText('Keep me')])
+    await renderApp('/documents/doc-1')
+    const editor = await editorBox()
+    await openAndSearch()
+    await userEvent.click(screen.getByRole('checkbox', { name: /Solar basics/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Answer with sources' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Send and answer' }))
+    await screen.findByTestId('research-answer')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Discard' }))
+
+    expect(screen.queryByTestId('research-answer')).toBeNull()
+    expect(editor).toHaveTextContent('Keep me')
+    expect(editor).not.toHaveTextContent('Sources')
+  })
+
+  it('shows a clear message when the search key is rejected', async () => {
+    fakeBackend([withText('Hello')], { research: { failSearchWith: 'SEARCH_KEY_REJECTED' } })
+    await renderApp('/documents/doc-1')
+    await editorBox()
+    await userEvent.click(await screen.findByRole('button', { name: 'Research' }))
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search the web' }), 'x')
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+    expect(await screen.findByText(/Check BRAVE_API_KEY/)).toBeInTheDocument()
   })
 })

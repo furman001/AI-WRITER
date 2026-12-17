@@ -207,3 +207,30 @@ test('download a Word file and open the PDF print dialog', async ({ page }) => {
     'Export me',
   ])
 })
+
+test('Research: search, answer with consent, insert answer and sources', async ({ page }) => {
+  await page.getByRole('link', { name: 'Documents' }).first().click()
+  await page.getByRole('button', { name: 'New document' }).click()
+  const editor = page.getByRole('textbox', { name: 'Document editor' })
+  await editor.click()
+  await page.keyboard.type('My notes')
+
+  await page.getByRole('button', { name: 'Research' }).click()
+  await page.getByRole('searchbox', { name: 'Search the web' }).fill('clean energy')
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await expect(page.getByText('Panels turn light into power.')).toBeVisible()
+
+  await page.getByRole('checkbox', { name: /Solar basics/ }).check()
+  await page.getByRole('button', { name: 'Answer with sources' }).click()
+  await expect(page.getByText(/will be sent to Google Gemini/)).toBeVisible()
+  await page.getByRole('button', { name: 'Send and answer' }).click()
+  await expect(page.getByTestId('research-answer')).toHaveText('Solar is clean [1].')
+  await expect(editor).toHaveText('My notes')
+
+  await page.getByRole('button', { name: 'Insert answer and sources' }).click()
+  await expect(editor).toContainText('Solar is clean [1].')
+  await expect(editor.getByRole('link', { name: 'Solar basics' })).toHaveAttribute(
+    'href',
+    'https://one.example/solar',
+  )
+})

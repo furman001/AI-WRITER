@@ -109,7 +109,10 @@
     "AI_QUOTA_EXCEEDED": "The AI provider's usage limit was reached. Wait a while and try again.",
     "FILE_TOO_LARGE": "The file is larger than the allowed size.",
     "UNSUPPORTED_FILE_TYPE": "This file type is not supported. Use .txt, .md, .docx or .pdf.",
-    "INVALID_FILE": "The file is empty, damaged or does not match its type."
+    "INVALID_FILE": "The file is empty, damaged or does not match its type.",
+    "AI_UNAVAILABLE": "The AI service could not answer. Check the AI settings in backend/.env or try again.",
+    "SEARCH_KEY_REJECTED": "The search provider rejected the request. Check BRAVE_API_KEY in backend/.env, then restart the backend.",
+    "SEARCH_QUOTA_EXCEEDED": "The search provider's usage limit was reached. Try again later."
   },
   "notFound": {
     "title": "Page not found",
@@ -416,5 +419,42 @@
       "tooLarge": "That picture is larger than 5 MB.",
       "failed": "The picture could not be uploaded. Please try again."
     }
+  },
+  "research": {
+    "toggle": "Research",
+    "panel": "Web research",
+    "close": "Close research",
+    "notice": "Results come from the web and may be wrong. Check them before you rely on them.",
+    "searchLabel": "Search the web",
+    "placeholder": "Type a question or topic",
+    "search": "Search",
+    "searching": "Searching…",
+    "noResults": "No results. Try different words.",
+    "resultsFor": "Results for “{{query}}”",
+    "select": "Select this result for an answer",
+    "open": "Open",
+    "insertLink": "Insert link",
+    "addSource": "Add to sources",
+    "addedSource": "Added as source {{number}}.",
+    "alreadySource": "This page is already source {{number}}.",
+    "selectedCount_one": "{{count}} result selected",
+    "selectedCount_other": "{{count}} results selected",
+    "selectAll": "Select all",
+    "clearSelection": "Clear selection",
+    "answer": "Answer with sources",
+    "answerHint": "Select up to 10 results first.",
+    "consentTitle": "Send these results to Google Gemini?",
+    "consent": "Your question and the titles, links and snippets of the selected results will be sent to Google Gemini to write a short answer. Your document is not sent.",
+    "confirm": "Send and answer",
+    "cancel": "Cancel",
+    "answering": "Writing an answer…",
+    "answerTitle": "Draft answer",
+    "citesTitle": "Sources used",
+    "answerNotice": "This is a draft written by AI from the snippets only. It can be wrong. Nothing is added until you press Insert.",
+    "insertAnswer": "Insert answer and sources",
+    "discard": "Discard",
+    "sourcesHeading": "Sources",
+    "rateLimited": "Too many requests. Wait a minute and try again.",
+    "changed": "Nothing was inserted: please try again."
   }
 }

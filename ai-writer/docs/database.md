@@ -143,7 +143,8 @@ Metadata of pictures used in documents: sniffed `content_type` (png, jpeg, webp,
 sha256 and the server-made `storage_key`. Owner-scoped (`owner_id` to `profiles`, `ON DELETE
 CASCADE`), unique `(id, owner_id)`, index on `(owner_id, created_at)`. Documents refer to a picture
 by id inside their JSON content; there is no foreign key from a document to an image, so deleting a
-document leaves its pictures (clean-up is future work). See ADR 0030.
+document leaves its pictures. A sweep in the worker removes pictures that no document, trashed
+document or saved version uses (ADR 0033; no schema change). See also ADR 0030.
 
 ## files: picture kind and OCR state (migration 0009)
 

@@ -10,6 +10,7 @@ import type { CheckpointReason } from '@/lib/api'
 import type { DocumentFull } from '@/lib/api'
 import { AiAssistant } from './AiAssistant'
 import { ExportButtons } from './ExportButtons'
+import { ResearchPanel } from './ResearchPanel'
 import { VersionHistory } from './VersionHistory'
 
 export const AUTOSAVE_DELAY_MS = 1000
@@ -221,6 +222,15 @@ export function DocumentEditor({ document, onReload }: DocumentEditorProps) {
       />
 
       <AiAssistant
+        editor={editor}
+        disabled={readOnly || conflict}
+        onBeforeAccept={async () => {
+          await flush()
+          await checkpoint('ai_accepted')
+        }}
+      />
+
+      <ResearchPanel
         editor={editor}
         disabled={readOnly || conflict}
         onBeforeAccept={async () => {

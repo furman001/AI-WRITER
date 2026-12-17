@@ -1,10 +1,11 @@
-import type { Editor, JSONContent } from '@tiptap/react'
+import type { Editor } from '@tiptap/react'
 import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { errorMessageKey, useAiTransform } from '@/lib/api'
 import type { AiAction } from '@/lib/api'
+import { toParagraphs } from '../paragraphs'
 
 const ACTIONS: readonly AiAction[] = [
   'improve',
@@ -25,14 +26,6 @@ interface Suggestion {
   to: number
   original: string
   scope: 'selection' | 'document'
-}
-
-function toParagraphs(text: string): JSONContent[] {
-  return text
-    .split(/\n+/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => ({ type: 'paragraph', content: [{ type: 'text', text: line }] }))
 }
 
 const readRange = (editor: Editor, from: number, to: number) =>

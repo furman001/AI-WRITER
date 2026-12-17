@@ -29,6 +29,8 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("POST", "/api/v1/documents/{document_id}/duplicate"): "user_scoped",
     ("PUT", "/api/v1/documents/{document_id}/folder"): "user_scoped",
     ("POST", "/api/v1/ai/transform"): "user_scoped",
+    ("POST", "/api/v1/research/search"): "user_scoped",
+    ("POST", "/api/v1/research/answer"): "user_scoped",
     ("GET", "/api/v1/folders"): "user_scoped",
     ("POST", "/api/v1/folders"): "user_scoped",
     ("PATCH", "/api/v1/folders/{folder_id}"): "user_scoped",

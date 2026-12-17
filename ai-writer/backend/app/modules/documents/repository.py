@@ -3,7 +3,7 @@
 import uuid
 from typing import Any
 
-from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy import Text, cast, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.principal import Principal
@@ -267,3 +267,36 @@ async def prune_versions(
             DocumentVersion.id.not_in(keep),
         )
     )
+
+
+# --- picture references (ADR 0033)
+
+
+async def image_is_referenced(
+    session: AsyncSession, principal: Principal, image_id: uuid.UUID
+) -> bool:
+    """True when the id appears in any of the owner's documents (trash included) or versions.
+
+    It looks for the id anywhere in the stored JSON, so it errs on the side of keeping a picture.
+    """
+    needle = str(image_id)
+    in_document = (
+        select(Document.id)
+        .where(
+            Document.owner_id == principal.user_id,
+            cast(Document.content, Text).contains(needle),
+        )
+        .limit(1)
+    )
+    in_version = (
+        select(DocumentVersion.id)
+        .where(
+            DocumentVersion.owner_id == principal.user_id,
+            cast(DocumentVersion.content, Text).contains(needle),
+        )
+        .limit(1)
+    )
+    for statement in (in_document, in_version):
+        if (await session.execute(statement)).first() is not None:
+            return True
+    return False

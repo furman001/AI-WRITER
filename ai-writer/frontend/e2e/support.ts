@@ -125,6 +125,27 @@ async function mockDocuments(page: Page) {
     return route.fulfill({ status: 200, contentType: 'image/png', body: onePixelPng })
   })
 
+  await page.route('**/api/v1/research/search', async (route) => {
+    const body = route.request().postDataJSON() as { query: string }
+    return route.fulfill({
+      json: envelope({
+        query: body.query,
+        results: [
+          {
+            title: 'Solar basics',
+            url: 'https://one.example/solar',
+            snippet: 'Panels turn light into power.',
+            site: 'one.example',
+          },
+        ],
+      }),
+    })
+  })
+
+  await page.route('**/api/v1/research/answer', async (route) =>
+    route.fulfill({ json: envelope({ answer: 'Solar is clean [1].', used: [1] }) }),
+  )
+
   await page.route('**/api/v1/ai/transform', async (route) => {
     const body = route.request().postDataJSON() as { action: string; text: string }
     return route.fulfill({

@@ -8,7 +8,7 @@ say so and ask before proceeding.
 
 AI Writer: a personal AI writing and document-management app, SaaS-ready later. The owner works
 on Windows with VS Code and PowerShell and receives work as complete files (ZIP or patches).
-Current state: **Phases 1 (foundation), 2 (profiles, Supabase sign-in, allow-list) and 3 (documents + basic editor with autosave, trash) complete**; 4 (search, sort, duplicate, flat folders) complete; 5 (AI writing v1, Gemini) complete; Phase 6 (toolbar, counts, text direction, Word-style formatting, find/replace, version history) and TXT/Markdown export done; Phase 7 part 1 (file upload, job queue, TXT/MD/DOCX/PDF extraction), part 2 (images in the editor, ADR 0030) and part 3 (OCR with Gemini, ADR 0031) done; Word and PDF export done (ADR 0032) (see `docs/development-roadmap.md`).
+Current state: **Phases 1 (foundation), 2 (profiles, Supabase sign-in, allow-list) and 3 (documents + basic editor with autosave, trash) complete**; 4 (search, sort, duplicate, flat folders) complete; 5 (AI writing v1, Gemini) complete; Phase 6 (toolbar, counts, text direction, Word-style formatting, find/replace, version history) and TXT/Markdown export done; Phase 7 part 1 (file upload, job queue, TXT/MD/DOCX/PDF extraction), part 2 (images in the editor, ADR 0030) and part 3 (OCR with Gemini, ADR 0031) done; Word and PDF export done (ADR 0032); unused-picture clean-up done (ADR 0033); Phase 8 part 1 (web research panel with Brave, ADR 0034) done (see `docs/development-roadmap.md`).
 
 ## 2. Working agreement
 
@@ -150,7 +150,7 @@ empty placeholder folders for future features. If a task spans phases, propose a
 
 ## 11. Open decisions (ask, do not assume)
 
-D3 resolved for now: Gemini first, Anthropic later (ADR 0023) · D5 hosting · D6 web-search provider · D13 resolved (ADR 0031) ·
+D3 resolved for now: Gemini first, Anthropic later (ADR 0023) · D5 hosting · D6 resolved (ADR 0034) · D13 resolved (ADR 0031) ·
 D16 enforceable RLS via a non-owner role · D17 RTL document editing/export scope ·
 D18 Supabase connection mode. Resolved ones are in `docs/adr/`.
 

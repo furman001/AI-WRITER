@@ -37,6 +37,8 @@ COVERED_ROUTES: set[tuple[str, str]] = {
     ("POST", "/api/v1/documents/{document_id}/duplicate"),
     ("PUT", "/api/v1/documents/{document_id}/folder"),
     ("POST", "/api/v1/ai/transform"),
+    ("POST", "/api/v1/research/search"),
+    ("POST", "/api/v1/research/answer"),
     ("GET", "/api/v1/folders"),
     ("POST", "/api/v1/folders"),
     ("PATCH", "/api/v1/folders/{folder_id}"),

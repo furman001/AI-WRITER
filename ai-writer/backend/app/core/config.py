@@ -82,11 +82,24 @@ class Settings(BaseSettings):
     ai_max_input_chars: int = Field(default=20_000, ge=100, le=200_000)
     ai_requests_per_minute: int = Field(default=10, ge=1, le=600)
 
+    # Web search for the Research panel (decision D6, ADR 0034). "brave" needs BRAVE_API_KEY;
+    # "demo" returns canned results so the panel can be tried without a key.
+    search_provider: Literal["brave", "demo"] = "brave"
+    brave_api_key: SecretStr | None = None
+    search_timeout_seconds: float = Field(default=10.0, gt=0, le=60)
+    search_max_results: int = Field(default=10, ge=1, le=20)
+    search_requests_per_minute: int = Field(default=10, ge=1, le=600)
+
     # File upload and processing (Phase 7). Originals are kept in a private local folder for now
     # (a StorageAdapter lets Supabase Storage replace it later). The folder is never web-served.
     storage_dir: str = "storage"
     max_upload_bytes: int = Field(default=10 * 1024 * 1024, ge=1024, le=100 * 1024 * 1024)
     max_image_bytes: int = Field(default=5 * 1024 * 1024, ge=1024, le=50 * 1024 * 1024)
+    # Clean-up of pictures no document or saved version uses any more (ADR 0033).
+    # "dry_run" only logs how many it would remove; "on" deletes; "off" does nothing.
+    image_cleanup_mode: Literal["off", "dry_run", "on"] = "dry_run"
+    image_cleanup_grace_hours: float = Field(default=24.0, ge=1, le=24 * 365)
+    image_cleanup_interval_hours: float = Field(default=24.0, ge=0.01, le=24 * 30)
     max_ocr_pages: int = Field(default=20, ge=1, le=100)
     ocr_timeout_seconds: float = Field(default=120.0, gt=0, le=600)
     max_pdf_pages: int = Field(default=100, ge=1, le=2000)
@@ -133,6 +146,11 @@ class Settings(BaseSettings):
     @field_validator("gemini_api_key", mode="before")
     @classmethod
     def _empty_gemini_key_is_unset(cls, value: Any) -> Any:
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @field_validator("brave_api_key", mode="before")
+    @classmethod
+    def _empty_brave_key_is_unset(cls, value: Any) -> Any:
         return None if isinstance(value, str) and not value.strip() else value
 
     @field_validator("supabase_url", mode="before")

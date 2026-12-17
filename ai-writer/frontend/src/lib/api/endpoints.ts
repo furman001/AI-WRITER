@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { apiDownload, apiGet, apiRequest } from './client'
 import {
   aiResultSchema,
+  answerResultSchema,
   checkpointSchema,
   deletedDocumentSchema,
   deletedFileSchema,
@@ -13,6 +14,7 @@ import {
   imageSchema,
   meSchema,
   readinessSchema,
+  searchOutputSchema,
   versionSchema,
   versionSummarySchema,
   workspaceOverviewSchema,
@@ -105,6 +107,14 @@ export const deleteDocumentForever = (id: string) =>
 
 export const transformText = (action: AiAction, text: string) =>
   apiRequest('POST', '/ai/transform', aiResultSchema, { body: { action, text } })
+
+export const searchWeb = (query: string) =>
+  apiRequest('POST', '/research/search', searchOutputSchema, { body: { query } })
+
+export const answerFromSources = (
+  question: string,
+  sources: { title: string; url: string; snippet: string }[],
+) => apiRequest('POST', '/research/answer', answerResultSchema, { body: { question, sources } })
 
 export const listVersions = (documentId: string, signal?: AbortSignal) =>
   apiGet(`/documents/${documentId}/versions`, z.array(versionSummarySchema), { signal })

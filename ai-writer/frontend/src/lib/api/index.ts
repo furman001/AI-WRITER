@@ -8,6 +8,8 @@ export {
   useDeleteDocumentForever,
   useDeleteFile,
   useReadFileWithAi,
+  useResearchAnswer,
+  useWebSearch,
   useDeleteFolder,
   useDocument,
   useDocuments,
@@ -30,7 +32,14 @@ export {
 } from './hooks'
 export { createQueryClient } from './queryClient'
 export type { DocumentSort } from './endpoints'
-export type { AiAction, VersionReason, VersionSummary } from './schemas'
+export type {
+  AiAction,
+  AnswerResult,
+  SearchOutput,
+  SearchResult,
+  VersionReason,
+  VersionSummary,
+} from './schemas'
 export type { CheckpointReason } from './endpoints'
 export { downloadFile, fetchImage, uploadImage } from './endpoints'
 export type {
